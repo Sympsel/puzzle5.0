@@ -3,6 +3,7 @@ package ui;
 import cn.hutool.core.util.StrUtil;
 import entity.MainJFrame;
 import info.User;
+import util.ConfigManager;
 import util.UserManager;
 import util.CodeGenerator;
 
@@ -86,7 +87,8 @@ public class RegisterGUI extends MainJFrame {
             registerVerify();
         });
         JButton backButton = createButton("返回", 100, 30, true,  _ -> {
-            new LoginGUI();
+            LoginGUI loginGUI = new LoginGUI();
+            loginGUI.setTextContent("", "");
             dispose();
         });
 
@@ -149,8 +151,10 @@ public class RegisterGUI extends MainJFrame {
             return;
         }
 
-        User user = new User(usernameInput, passwordInput, null, null);
+        User user = new User(usernameInput, passwordInput, null, null, null);
         UserManager.saveUserToFile(user);
+
+        ConfigManager.saveLastUser(usernameInput);
 
         LoginGUI loginGUI = new LoginGUI();
         loginGUI.setTextContent(usernameInput, passwordInput);

@@ -6,6 +6,7 @@ import info.User;
 import info.Record;
 import lombok.Getter;
 import lombok.Setter;
+import ui.UserInfoGUI;
 
 import javax.swing.*;
 import java.io.File;
@@ -27,11 +28,6 @@ public class UserManager {
 
     @Getter
     private static final Set<User> userSet = new HashSet<>();
-
-    public static final Set<String> typeSupport = new HashSet<>() {{
-        add("jpg");
-        add("png");
-    }};
 
     public static void addUser(User user) {
         user.setUsername(user.getUsername().toLowerCase());
@@ -67,7 +63,7 @@ public class UserManager {
         File srcImage = new File(imagePath);
         String type = FileUtil.getType(srcImage);
 
-        if (type == null || !typeSupport.contains(type)) {
+        if (type == null || !GUIUtil.typeSupport.contains(type)) {
             JOptionPane.showMessageDialog(null, "暂不支持该格式！");
             return;
         }
@@ -104,6 +100,24 @@ public class UserManager {
         return null;
     }
 
+    public static Record[] getRecords(String username) {
+        User user = getUser(username);
+        if (user == null) {
+            JOptionPane.showMessageDialog(null, "用户不存在！");
+            return null;
+        }
+        return user.getRecords().toArray(new Record[0]);
+    }
+
+    public static void saveAvatarToFile(String username, String avatarPath) {
+        User user = getUser(username);
+        if (user == null) {
+            JOptionPane.showMessageDialog(null, "用户不存在！");
+            return;
+        }
+        user.setAvatar(avatarPath);
+        saveUserToFile(user);
+    }
 
     public static boolean userExists(String username) {
         return getUser(username) != null;
@@ -124,7 +138,6 @@ public class UserManager {
 
     @SuppressWarnings("all")
     public static void saveUserToFile(User user) {
-        System.out.println("saveUserToFile: " + user);
         try {
             String userDirPath = "userData/" + user.getUsername().toLowerCase();
             File dir = new File(userDirPath);
@@ -150,11 +163,12 @@ public class UserManager {
         }
     }
 
-    public static boolean updateUser(User updatedUser) {
+    public static void updateUser(User updatedUser) {
+        updatedUser.setUsername(updatedUser.getUsername().toLowerCase());
         // 先移除旧用户数据
         User oldUser = null;
         for (User user : userSet) {
-            if (user.getUsername().equals(updatedUser.getUsername().toLowerCase())) {
+            if (user.getUsername().equals(updatedUser.getUsername())) {
                 oldUser = user;
                 break;
             }
@@ -165,9 +179,7 @@ public class UserManager {
             userSet.add(updatedUser);
             // 同时更新文件
             saveUserToFile(updatedUser);
-            return true;
         }
-        return false;
     }
 
     /**
@@ -176,16 +188,25 @@ public class UserManager {
      * 最终路径为 ./userData/username.json
      */
     public static void loadUserFromFile() {
+        if (!userSet.isEmpty()) {
+            userSet.clear();
+        }
         File userDir = new File("userData");
         if (userDir.exists()) {
             File[] userInfos = userDir.listFiles();
             if (userInfos != null) {
                 for (File userInfo : userInfos) {
                     File userJson = new File(userInfo, userInfo.getName() + ".json");
-                    System.out.println(userJson);
                     userSet.add(JSONUtil.toBean(FileUtil.readUtf8String(userJson), User.class));
                 }
             }
         }
     }
+
+    public static void clearRecordsAndSave(User user, UserInfoGUI userInfoGUI) {
+        user.setRecords(new TreeSet<>());
+        updateUser(user);
+        userInfoGUI.refresh();
+    }
+
 }

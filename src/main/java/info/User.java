@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.junit.Test;
 
 import java.util.TreeSet;
 
@@ -17,6 +18,7 @@ public class User {
     private String password;
     private TreeSet<String> images;
     private TreeSet<Record> records;
+    private String avatar;
 
     public User(String username, String password) {
         this.username = username;

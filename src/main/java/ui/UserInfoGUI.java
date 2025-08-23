@@ -1,38 +1,65 @@
 package ui;
 
-import com.formdev.flatlaf.FlatLightLaf;
+import cn.hutool.core.io.FileUtil;
+import info.Record;
+import info.User;
+import util.UserManager;
+import util.GUIUtil;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionListener;
+import java.io.File;
+import java.util.TreeSet;
 
-public class UserInfoGUI extends JFrame {
-    static {
-        FlatLightLaf.setup();
-    }
+public class UserInfoGUI extends JDialog {
+    private Object[][] data;
+    private JTable table;
+    private JLabel avgStepsLabel;
+    private JLabel avgTimeLabel;
+    private JLabel minStepsLabel;
+    private JLabel minTimeLabel;
+    private JLabel avatarLabel;
 
     public UserInfoGUI() {
-        setTitle("步数历史记录查看器 - sympsel");
+        setTitle("用户数据");
         setSize(700, 500);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
         // 1. 顶部面板 - 现在包含头像和用户信息
-        JPanel topPanel = createTopPanel();
-        add(topPanel, BorderLayout.NORTH);
+        add(createTopPanel(), BorderLayout.NORTH);
 
         // 2. 中部面板 - 记录表格
-        JPanel centerPanel = createCenterPanel();
-        add(centerPanel, BorderLayout.CENTER);
+        add(createCenterPanel(), BorderLayout.CENTER);
 
         // 3. 底部面板 - 统计信息和操作按钮
-        JPanel bottomPanel = createBottomPanel();
-        add(bottomPanel, BorderLayout.SOUTH);
+        add(createBottomPanel(), BorderLayout.SOUTH);
+
+        setAlwaysOnTop(true);
+        setModal(true);
+        setVisible(true);
     }
 
-    // 创建顶部面板（带头像）
+    private void loadHistory() {
+        User onlineUser = UserManager.getOnlineUser();
+        TreeSet<Record> records = onlineUser.getRecords();
+        data = new Object[records.size()][3];
+
+        for (int i = 0; i < records.size(); i++) {
+            Record record = records.toArray(new Record[0])[i];
+            data[i][0] = record.getDateTime();
+            data[i][1] = record.getStep();
+            data[i][2] = record.getUseTime();
+        }
+
+    }
+
+    // 创建顶部面板
     private JPanel createTopPanel() {
         JPanel panel = new JPanel(new BorderLayout(20, 20));
         panel.setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -40,32 +67,61 @@ public class UserInfoGUI extends JFrame {
         // 左侧面板 - 包含头像和用户名
         JPanel leftPanel = new JPanel(new BorderLayout(5, 0));
 
-        // 添加方形头像
-        ImageIcon originalIcon = new ImageIcon("D:\\Code\\program\\puzzle\\userData\\sympsel\\34.png");
-        Image scaledImage = originalIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);
-        JLabel avatarLabel = new JLabel(new ImageIcon(scaledImage));
-        avatarLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
-
-        // 用户名标签向右移动
-        JLabel userLabel = new JLabel("用户名: sympsel");
-        userLabel.setFont(new Font("微软雅黑", Font.BOLD, 16));
-        userLabel.setBorder(new EmptyBorder(0, 10, 0, 0)); // 左边距10px
+        // 使用工具类创建头像和用户标签
+        User onlineUser = UserManager.getOnlineUser();
+        avatarLabel = GUIUtil.createAvatarLabel(onlineUser.getUsername(), 50);
+        JLabel userLabel = GUIUtil.createUserLabel(onlineUser, new Font("微软雅黑", Font.BOLD, 16));
 
         leftPanel.add(avatarLabel, BorderLayout.WEST);
         leftPanel.add(userLabel, BorderLayout.CENTER);
 
         // 功能按钮区域
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton refreshBtn = new JButton("刷新数据");
-        JButton exportBtn = new JButton("导出记录");
-
-        buttonPanel.add(refreshBtn);
-        buttonPanel.add(exportBtn);
+        JPanel rightPanel = getButtonPanel(onlineUser);
 
         panel.add(leftPanel, BorderLayout.WEST);
-        panel.add(buttonPanel, BorderLayout.EAST);
+        panel.add(rightPanel, BorderLayout.EAST);
 
         return panel;
+    }
+
+    private JPanel getButtonPanel(User onlineUser) {
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        // 可配置的按钮列表
+        JButton[] buttons = {
+                createButton("设置头像", _ -> setAvatar()),
+                createButton("清空记录", _ -> confirmAndClearRecords(onlineUser))
+        };
+
+        for (JButton button : buttons) {
+            buttonPanel.add(button);
+        }
+
+        return buttonPanel;
+    }
+
+    private JButton createButton(String text, ActionListener listener) {
+        JButton button = new JButton(text);
+        button.addActionListener(listener);
+        return button;
+    }
+
+    private void confirmAndClearRecords(User onlineUser) {
+        int i = JOptionPane.showConfirmDialog(this, "确定要清空所有记录吗？", "提示", JOptionPane.YES_NO_OPTION);
+        if (i == JOptionPane.YES_OPTION) {
+            UserManager.clearRecordsAndSave(onlineUser, this);
+        }
+    }
+
+    private void setAvatar() {
+        GUIUtil.showFileSelectionDialog(this, "选择头像（尽量是方形的）", filePath -> {
+            String username = UserManager.getOnlineUser().getUsername();
+            String avatarPath = "userData/" + username + "/avatar/0.png";
+            System.out.println(avatarPath);
+            FileUtil.copy(new File(filePath), new File(avatarPath), true);
+            UserManager.saveAvatarToFile(username, avatarPath);
+            JOptionPane.showMessageDialog(this, "设置成功！");
+            refresh();
+        });
     }
 
     // 创建中部表格面板（保持不变）
@@ -74,32 +130,25 @@ public class UserInfoGUI extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
 
         String[] columns = {"记录时间", "步数", "用时(秒)"};
-        Object[][] data = {
-                {"2025-08-17 18:03:58", 129, 34},
-                {"2025-08-17 17:56:44", 154, 48},
-                {"2025-08-17 17:39:27", 135, 36},
-                {"2025-08-17 17:16:19", 135, 74},
-                {"2025-08-17 17:12:19", 129, 35}
-        };
-
-        // 创建不可编辑的TableModel
+        loadHistory();
         DefaultTableModel model = new DefaultTableModel(data, columns) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                // 所有单元格都不可编辑
                 return false;
             }
         };
 
-        JTable table = new JTable(model);
+        table = new JTable(model);
         table.setRowHeight(30);
         table.setFont(new Font("微软雅黑", Font.PLAIN, 14));
 
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        table.setDefaultRenderer(Object.class, centerRenderer);
         // 禁止重新排列列
         table.getTableHeader().setReorderingAllowed(false);
 
-        JScrollPane scrollPane = new JScrollPane(table);
-        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
         return panel;
     }
 
@@ -112,16 +161,7 @@ public class UserInfoGUI extends JFrame {
         JPanel statsPanel = new JPanel(new GridLayout(1, 4, 10, 10));
         statsPanel.setBorder(BorderFactory.createTitledBorder("统计信息"));
 
-        // 计算统计数据（基于示例数据）
-        double avgSteps = 136.4;  // (129+154+135+135+129)/5
-        double avgTime = 45.4;   // (34+48+36+74+35)/5
-        int minSteps = 129;      // 最小步数
-        int minTime = 34;        // 最短用时
-
-        JLabel avgStepsLabel = new JLabel(String.format("平均步数: %.1f", avgSteps), JLabel.CENTER);
-        JLabel avgTimeLabel = new JLabel(String.format("平均用时: %.1f秒", avgTime), JLabel.CENTER);
-        JLabel minStepsLabel = new JLabel("最少步数: " + minSteps, JLabel.CENTER);
-        JLabel minTimeLabel = new JLabel("最少用时: " + minTime + "秒", JLabel.CENTER);
+        updateData();
 
         Font statsFont = new Font("微软雅黑", Font.BOLD, 14);
         avgStepsLabel.setFont(statsFont);
@@ -135,8 +175,9 @@ public class UserInfoGUI extends JFrame {
         statsPanel.add(minTimeLabel);
 
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton closeBtn = new JButton("关闭");
-        actionPanel.add(closeBtn);
+        JButton closeButton = new JButton("关闭");
+        closeButton.addActionListener(_ -> dispose());
+        actionPanel.add(closeButton);
 
         panel.add(statsPanel, BorderLayout.CENTER);
         panel.add(actionPanel, BorderLayout.SOUTH);
@@ -144,12 +185,51 @@ public class UserInfoGUI extends JFrame {
         return panel;
     }
 
+    public void refresh() {
+        User onlineUser = UserManager.getOnlineUser();
+        String onlineUsername = onlineUser.getUsername();
+        // 刷新头像
+        GUIUtil.refreshAvatar(avatarLabel, onlineUsername, 50);
+        // 重新加载用户数据
+        UserManager.loadUserFromFile();
+        // 重新加载历史记录数据
+        loadHistory();
+        // 更新表格数据
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        // 清空现有数据
+        model.setRowCount(0);
+        for (Object[] row : data) {
+            model.addRow(row);
+        }
+        // 重新计算并更新统计信息
+        updateData();
+        // 重新验证和重绘
+        revalidate();
+        repaint();
+    }
 
+    private void updateData() {
+        double avgSteps = 0;
+        double avgTime = 0;
+        int minSteps = 0;
+        long minTime = 0;
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            UserInfoGUI viewer = new UserInfoGUI();
-            viewer.setVisible(true);
-        });
+        TreeSet<Record> records = UserManager.getOnlineUser().getRecords();
+        if (records != null) {
+            for (Record record : records) {
+                avgSteps += record.getStep();
+                avgTime += record.getUseTime();
+                minSteps = minSteps == 0 ? record.getStep() : Math.min(minSteps, record.getStep());
+                minTime = minTime == 0 ? record.getUseTime() : Math.min(minTime, record.getUseTime());
+            }
+            int size = records.size();
+            avgSteps /= size;
+            avgTime /= size;
+        }
+
+        avgStepsLabel = new JLabel(String.format("平均步数: %.1f", avgSteps), JLabel.CENTER);
+        avgTimeLabel = new JLabel(String.format("平均用时: %.1f秒", avgTime), JLabel.CENTER);
+        minStepsLabel = new JLabel("最少步数: " + minSteps, JLabel.CENTER);
+        minTimeLabel = new JLabel("最少用时: " + minTime + "秒", JLabel.CENTER);
     }
 }

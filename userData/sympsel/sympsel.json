@@ -4,6 +4,36 @@
     "records":
     [
         {
+            "dateTime": "2025-08-23 19:19:21",
+            "step": 144,
+            "useTime": 43
+        },
+        {
+            "dateTime": "2025-08-23 18:18:56",
+            "step": 122,
+            "useTime": 33
+        },
+        {
+            "dateTime": "2025-08-23 15:21:15",
+            "step": 120,
+            "useTime": 33
+        },
+        {
+            "dateTime": "2025-08-23 15:10:30",
+            "step": 136,
+            "useTime": 40
+        },
+        {
+            "dateTime": "2025-08-23 15:09:20",
+            "step": 145,
+            "useTime": 39
+        },
+        {
+            "dateTime": "2025-08-23 12:43:08",
+            "step": 102,
+            "useTime": 36
+        },
+        {
             "dateTime": "2025-08-21 21:04:05",
             "step": 120,
             "useTime": 36
@@ -33,5 +63,6 @@
             "step": 129,
             "useTime": 35
         }
-    ]
+    ],
+    "avatar": "userData/sympsel/avatar/0.png"
 }

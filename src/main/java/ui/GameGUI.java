@@ -1,9 +1,11 @@
 package ui;
 
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
 import entity.MainJFrame;
 import util.UserManager;
 import info.Record;
+import util.GUIUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -172,16 +174,25 @@ public class GameGUI extends MainJFrame {
     public void updateMenuBar() {
         JMenu functionMenu = getFunctionMenu();
 
-        JMenuItem addImageItem = new JMenuItem("添加图片");
-        addImageItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, 0));
-        addImageItem.addActionListener(_ -> {
-            addImage();
-        });
-
         JMenuItem restartItem = new JMenuItem("重新开始");
         restartItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, 0));
         restartItem.addActionListener(_ -> replay());
-        addAll(functionMenu, addImageItem, restartItem);
+
+        JMenuItem addImageItem = new JMenuItem("添加图片");
+        addImageItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, 0));
+        addImageItem.addActionListener(_ -> addImage());
+
+
+        JMenuItem usrInfoItem = new JMenuItem("用户信息");
+        usrInfoItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, 0));
+        usrInfoItem.addActionListener(_ -> getHistory());
+
+        addAll(functionMenu, restartItem);
+        functionMenu.addSeparator();
+        addAll(functionMenu, addImageItem, usrInfoItem);
+        functionMenu.addSeparator();
+
+
     }
 
     private void initImage() {
@@ -191,15 +202,14 @@ public class GameGUI extends MainJFrame {
     }
 
     private void addImage() {
-        JFileChooser fileChooser = new JFileChooser();
-        int option = fileChooser.showOpenDialog(this);
-        if (option == JFileChooser.APPROVE_OPTION) {
-            String path = fileChooser.getSelectedFile().getAbsolutePath();
-            UserManager.addImage(UserManager.getOnlineUser().getUsername(), path);
+        GUIUtil.showFileSelectionDialog(this, "选择一张图片（尽量是方形的）", filePath -> {
+            UserManager.addImage(UserManager.getOnlineUser().getUsername(), filePath);
+            JOptionPane.showMessageDialog(this, "添加成功！");
+        });
+    }
 
-        }
-        // todo 添加图片
-
+    private void getHistory() {
+        new UserInfoGUI();
     }
 
     private void recoverImage() {

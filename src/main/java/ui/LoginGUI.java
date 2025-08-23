@@ -2,12 +2,15 @@ package ui;
 
 import entity.MainJFrame;
 import info.User;
+import util.ConfigManager;
 import util.UserManager;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.io.File;
+import java.util.Objects;
 
 /**
  * 按下Tab键切换焦点
@@ -16,16 +19,26 @@ public class LoginGUI extends MainJFrame {
     private JTextField usernameTextField;
     private JTextField passwordTextField;
 
+    private User lastLoginUser;
+
     public void setTextContent(String username, String password) {
         usernameTextField.setText(username);
         passwordTextField.setText(password);
-
     }
 
     public LoginGUI() {
         super();
 
         initTextField();
+
+        String lastUserStr = ConfigManager.getLastUser();
+        if (lastUserStr != null && !lastUserStr.isEmpty()) {
+            UserManager.loadUserFromFile();
+            lastLoginUser = UserManager.getUser(lastUserStr);
+            if (lastLoginUser != null) {
+                usernameTextField.setText(lastLoginUser.getUsername());
+            }
+        }
         initComponents();
 
         enableInputMethods(false);
@@ -74,17 +87,45 @@ public class LoginGUI extends MainJFrame {
     }
 
     private void setTextFields() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
+        JPanel panel = new JPanel(new BorderLayout());
+        System.out.println("lastLoginUser: " + lastLoginUser);
+
+        // 显示上次登录账号的头像
+        if (lastLoginUser != null) {
+            // 创建头像文件路径
+            String avatarPath = "userData/" + lastLoginUser.getUsername() + "/avatar/0.png";
+            File avatarFile = new File(avatarPath);
+
+            if (avatarFile.exists()) {
+                ImageIcon originalIcon = new ImageIcon(avatarPath);
+                Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
+                JLabel avatarLabel = new JLabel(new ImageIcon(scaledImage));
+                avatarLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+                avatarLabel.setPreferredSize(new Dimension(80, 80));
+
+                // 创建一个面板来居中显示头像
+                JPanel avatarPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+                avatarPanel.add(avatarLabel);
+                avatarPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+
+                panel.add(avatarPanel, BorderLayout.NORTH);
+            }
+        }
+
+        // 创建文本字段面板
+        JPanel textFieldPanel = new JPanel();
+        textFieldPanel.setLayout(new GridBagLayout());
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(5, 5, 10, 5);
 
-        TextFieldLayout(panel, gbc, usernameTextField, "用户名：", 0, 100, 30);
-        TextFieldLayout(panel, gbc, passwordTextField, "密码：", 1, 100, 30);
+        TextFieldLayout(textFieldPanel, gbc, usernameTextField, "用户名：", 0, 100, 30);
+        TextFieldLayout(textFieldPanel, gbc, passwordTextField, "密码：", 1, 100, 30);
 
-        panel.setPreferredSize(new Dimension(300, 300));
+        textFieldPanel.setPreferredSize(new Dimension(300, 300));
+        panel.add(textFieldPanel, BorderLayout.CENTER);
+
         add(panel, BorderLayout.CENTER);
     }
 
@@ -127,6 +168,7 @@ public class LoginGUI extends MainJFrame {
             }
             if (user.getPassword().equals(password)) {
                 UserManager.setOnlineUser(user);
+                ConfigManager.saveLastUser(username);
                 new GameGUI();
                 dispose();
             } else {
