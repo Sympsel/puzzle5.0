@@ -11,11 +11,7 @@ import java.io.File;
 import java.util.HashSet;
 
 public class GUIUtil {
-    // todo 通过配置文件读取支持的文件列表
-    public static final HashSet<String> typeSupport = new HashSet<>() {{
-        add("png");
-        add("jpg");
-    }};
+    public static final HashSet<String> typeSupport = Config.getStringSet("imageTypeSupport");
 
     /**
      * 设置文件选择器
@@ -60,8 +56,10 @@ public class GUIUtil {
     private static Image Inner(String username, int size) {
         String filename = "userData/" + username + "/avatar/0.png";
         File avatarFile = new File(filename);
+        System.out.println(filename);
         if (!avatarFile.exists()) {
-            filename = "D:\\Code\\program\\puzzle5.0\\src\\main\\java\\resource\\default.png";
+            System.out.println(1);
+            filename = "src/main/java/resource/default_avatar.png";
         }
         ImageIcon originalIcon = new ImageIcon(filename);
         return originalIcon.getImage().getScaledInstance(size, size, Image.SCALE_SMOOTH);

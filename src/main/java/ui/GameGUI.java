@@ -1,8 +1,8 @@
 package ui;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
 import entity.MainJFrame;
+import util.Config;
 import util.UserManager;
 import info.Record;
 import util.GUIUtil;
@@ -10,6 +10,7 @@ import util.GUIUtil;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
 import java.util.Random;
 
 public class GameGUI extends MainJFrame {
@@ -20,6 +21,9 @@ public class GameGUI extends MainJFrame {
     private Timer timer;
     private int step;
     private long time;
+    private JLabel stepLabel;
+    private JLabel timeLabel;
+    private JPanel infoPanel;
     /**
      * 整图的宽度，不是界面的宽度
      */
@@ -37,14 +41,24 @@ public class GameGUI extends MainJFrame {
         super();
         System.out.println("当前用户：" + UserManager.getOnlineUser().getUsername());
 
-        // todo 行列可配置
-        rows = cols = 4;
+        this.rows = Config.getInt("rows");
+        this.cols = Config.getInt("cols");
+        this.width = Config.getInt("widthWhole");
+        this.height = Config.getInt("heightWhole");
+
         this.step = 0;
         this.time = 0;
-        this.width = 300;
-        this.height = 300;
+
         // todo 从在线用户加载图片
-        this.path = "D:\\Code\\program\\puzzle5.0\\userData\\sympsel\\images\\1.jpg";
+        this.path = Config.getStr("userDataDir") + "/" + UserManager.getOnlineUser() + "/images/1.jpg";
+
+        if (!new File(path).exists()) {
+            this.path = (String) Config.get("defaultImage");
+            assert path != null;
+            if (!new File(path).exists()) {
+                throw new RuntimeException("图片不存在");
+            }
+        }
 
         setSize(400, 400);
         initComponents();
@@ -63,6 +77,8 @@ public class GameGUI extends MainJFrame {
     private void dealWithLogic() {
         timer = new Timer(1000, _ -> {
             time++;
+            // 实时更新显示
+            updateInfoDisplay();
             System.out.println("Time: " + time + " seconds");
         });
 
@@ -78,6 +94,7 @@ public class GameGUI extends MainJFrame {
                         timer.start();
                         move(code);
                         step++;
+                        updateInfoDisplay();
                         imageView.repaint();
                         if (isGameOver()) {
                             dealAfterGameOver();
@@ -129,12 +146,12 @@ public class GameGUI extends MainJFrame {
      * time为 0 说明是调用一键通关获胜的，不予记录
      */
     private void dealAfterGameOver() {
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
         JOptionPane.showOptionDialog(this, "你完成了拼图！", "游戏结束", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, new Object[]{"回车继续"}, "重新开始");
 
         if (time != 0) {
-            System.out.println("step: " + step);
-            System.out.println("time: " + time);
-            // todo 处理结束
             Record record = new Record(DateUtil.now(), step, time);
             UserManager.addRecord(UserManager.getOnlineUser().getUsername(), record);
         }
@@ -148,6 +165,8 @@ public class GameGUI extends MainJFrame {
 
         step = 0;
         time = 0;
+        updateInfoDisplay(); // 重置显示
+
         if (timer != null) {
             timer.stop();
         }
@@ -164,10 +183,32 @@ public class GameGUI extends MainJFrame {
     @Override
     public void initComponents() {
         setLayout(new BorderLayout());
+        initInfoPanel();
         initImage();
         JPanel panel = new JPanel(new GridBagLayout());
         panel.add(imageView);
         add(panel, BorderLayout.SOUTH);
+        add(infoPanel, BorderLayout.NORTH);
+    }
+
+    private void initInfoPanel() {
+        infoPanel = new JPanel(new FlowLayout());
+        stepLabel = new JLabel("步数: 0");
+        timeLabel = new JLabel("时间: 0秒");
+
+        infoPanel.add(stepLabel);
+        infoPanel.add(Box.createHorizontalStrut(20)); // 添加间隔
+        infoPanel.add(timeLabel);
+
+        // 设置标签样式
+        Font font = new Font("微软雅黑", Font.BOLD, 20);
+        stepLabel.setFont(font);
+        timeLabel.setFont(font);
+    }
+
+    private void updateInfoDisplay() {
+        stepLabel.setText("步数: " + step);
+        timeLabel.setText("时间: " + time + "秒");
     }
 
     @Override
@@ -191,8 +232,6 @@ public class GameGUI extends MainJFrame {
         functionMenu.addSeparator();
         addAll(functionMenu, addImageItem, usrInfoItem);
         functionMenu.addSeparator();
-
-
     }
 
     private void initImage() {
@@ -277,6 +316,7 @@ public class GameGUI extends MainJFrame {
         }
     }
 
+    @SuppressWarnings("unused")
     public static void testPrint(int[][] data) {
         if (data == null) {
             System.out.println("data is null");

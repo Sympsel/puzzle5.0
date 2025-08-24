@@ -3,7 +3,7 @@ package ui;
 import cn.hutool.core.util.StrUtil;
 import entity.MainJFrame;
 import info.User;
-import util.ConfigManager;
+import util.Config;
 import util.UserManager;
 import util.CodeGenerator;
 
@@ -44,6 +44,13 @@ public class RegisterGUI extends MainJFrame {
         });
     }
 
+    public void setTextField(String username, String password, String confirmPassword, String code) {
+        usernameTextField.setText(username);
+        passwordTextField.setText(password);
+        confirmPasswordTextField.setText(confirmPassword);
+        codeTextField.setText(code);
+    }
+
 
     private void initTextField() {
         this.usernameTextField = new JTextField(20);
@@ -82,8 +89,6 @@ public class RegisterGUI extends MainJFrame {
     private void setButtons() {
         JPanel panel = new JPanel();
         JButton finishButton = createButton("完成", 100, 30, true, _ -> {
-            // todo 注册逻辑
-            System.out.println("完成");
             registerVerify();
         });
         JButton backButton = createButton("返回", 100, 30, true,  _ -> {
@@ -154,7 +159,7 @@ public class RegisterGUI extends MainJFrame {
         User user = new User(usernameInput, passwordInput, null, null, null);
         UserManager.saveUserToFile(user);
 
-        ConfigManager.saveLastUser(usernameInput);
+        Config.saveLastUser(usernameInput);
 
         LoginGUI loginGUI = new LoginGUI();
         loginGUI.setTextContent(usernameInput, passwordInput);

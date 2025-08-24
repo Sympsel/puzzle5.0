@@ -63,7 +63,9 @@ public class UserManager {
         File srcImage = new File(imagePath);
         String type = FileUtil.getType(srcImage);
 
-        if (type == null || !GUIUtil.typeSupport.contains(type)) {
+        HashSet<String> imageTypeSupport = Config.getStringSet("imageTypeSupport");
+
+        if (type == null || !imageTypeSupport.contains(type)) {
             JOptionPane.showMessageDialog(null, "暂不支持该格式！");
             return;
         }

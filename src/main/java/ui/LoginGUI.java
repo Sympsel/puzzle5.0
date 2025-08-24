@@ -2,7 +2,7 @@ package ui;
 
 import entity.MainJFrame;
 import info.User;
-import util.ConfigManager;
+import util.Config;
 import util.UserManager;
 
 import javax.swing.*;
@@ -10,7 +10,6 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.File;
-import java.util.Objects;
 
 /**
  * 按下Tab键切换焦点
@@ -31,7 +30,7 @@ public class LoginGUI extends MainJFrame {
 
         initTextField();
 
-        String lastUserStr = ConfigManager.getLastUser();
+        String lastUserStr = (String) Config.get("lastLoginUsername");
         if (lastUserStr != null && !lastUserStr.isEmpty()) {
             UserManager.loadUserFromFile();
             lastLoginUser = UserManager.getUser(lastUserStr);
@@ -88,28 +87,28 @@ public class LoginGUI extends MainJFrame {
 
     private void setTextFields() {
         JPanel panel = new JPanel(new BorderLayout());
-        System.out.println("lastLoginUser: " + lastLoginUser);
 
         // 显示上次登录账号的头像
         if (lastLoginUser != null) {
-            // 创建头像文件路径
-            String avatarPath = "userData/" + lastLoginUser.getUsername() + "/avatar/0.png";
+            System.out.println("lastLoginUser: " + lastLoginUser.getUsername());
+            String avatarPath = Config.getStr("userDataDir") + "/" + lastLoginUser.getUsername() + "/avatar/0.png";
             File avatarFile = new File(avatarPath);
 
-            if (avatarFile.exists()) {
-                ImageIcon originalIcon = new ImageIcon(avatarPath);
-                Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
-                JLabel avatarLabel = new JLabel(new ImageIcon(scaledImage));
-                avatarLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
-                avatarLabel.setPreferredSize(new Dimension(80, 80));
-
-                // 创建一个面板来居中显示头像
-                JPanel avatarPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-                avatarPanel.add(avatarLabel);
-                avatarPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
-
-                panel.add(avatarPanel, BorderLayout.NORTH);
+            if (!avatarFile.exists()) {
+                avatarPath = (String) Config.get("defaultAvatar");
             }
+            ImageIcon originalIcon = new ImageIcon(avatarPath);
+            Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
+            JLabel avatarLabel = new JLabel(new ImageIcon(scaledImage));
+            avatarLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+            avatarLabel.setPreferredSize(new Dimension(80, 80));
+
+            // 创建一个面板来居中显示头像
+            JPanel avatarPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+            avatarPanel.add(avatarLabel);
+            avatarPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+
+            panel.add(avatarPanel, BorderLayout.NORTH);
         }
 
         // 创建文本字段面板
@@ -140,13 +139,12 @@ public class LoginGUI extends MainJFrame {
 
     private void setButtons() {
         JPanel panel = new JPanel();
-        JButton registerButton = createButton("注册", 100, 30, true, e -> {
-            new RegisterGUI();
+        JButton registerButton = createButton("注册", 100, 30, true, _ -> {
+            RegisterGUI registerGUI = new RegisterGUI();
+            registerGUI.setTextField(usernameTextField.getText(), "", "", "");
             dispose();
         });
-        JButton loginButton = createButton("登录", 100, 30, true, _ -> {
-            loginVerify();
-        });
+        JButton loginButton = createButton("登录", 100, 30, true, _ -> loginVerify());
 
         addAll(panel, registerButton, loginButton);
         panel.setSize(400, 100);
@@ -168,7 +166,7 @@ public class LoginGUI extends MainJFrame {
             }
             if (user.getPassword().equals(password)) {
                 UserManager.setOnlineUser(user);
-                ConfigManager.saveLastUser(username);
+                Config.saveLastUser(username);
                 new GameGUI();
                 dispose();
             } else {

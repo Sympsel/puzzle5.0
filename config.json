@@ -1,3 +1,14 @@
 {
-    "lastLoginUsername": "abc"
+    "lastLoginUsername": "sympsel",
+    "defaultAvatar": "src/main/java/resource/default_avatar.png",
+    "defaultImage": "src/main/java/resource/default_image.png",
+    "rows": 4,
+    "cols": 4,
+    "widthWhole": 300,
+    "heightWhole": 300,
+    "imageTypeSupport": [
+        "png",
+        "jpg"
+    ],
+    "userDataDir": "userData"
 }
