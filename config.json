@@ -6,9 +6,11 @@
     "cols": 4,
     "widthWhole": 300,
     "heightWhole": 300,
-    "imageTypeSupport": [
+    "imageTypeSupport":
+    [
         "png",
         "jpg"
     ],
-    "userDataDir": "userData"
+    "userDataDir": "userData",
+    "randomCount": 1000
 }

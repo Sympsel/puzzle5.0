@@ -93,7 +93,6 @@ public class GameGUI extends MainJFrame {
                             code == KeyEvent.VK_RIGHT || code == KeyEvent.VK_DOWN) {
                         timer.start();
                         move(code);
-                        step++;
                         updateInfoDisplay();
                         imageView.repaint();
                         if (isGameOver()) {
@@ -266,9 +265,10 @@ public class GameGUI extends MainJFrame {
     private void disruptImage() {
         recoverImage();
         Random r = new Random();
-        for (int i = 0; i < 1000; i++) {
+        for (int i = 0; i < Config.getInt("randomCount"); i++) {
             move(r.nextInt(4) + 37);
         }
+        step = 0;
         imageView.repaint();
     }
 
@@ -296,21 +296,25 @@ public class GameGUI extends MainJFrame {
             case 37:
                 if (x != 0) {
                     swap(x - 1, y);
+                    step++;
                 }
                 break;
             case 38:
                 if (y != 0) {
                     swap(x, y - 1);
+                    step++;
                 }
                 break;
             case 39:
                 if (x != cols - 1) {
                     swap(x + 1, y);
+                    step++;
                 }
                 break;
             case 40:
                 if (y != rows - 1) {
                     swap(x, y + 1);
+                    step++;
                 }
                 break;
         }
