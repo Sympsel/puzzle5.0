@@ -128,6 +128,12 @@ public class RegisterGUI extends MainJFrame {
         String confirmPasswordInput = confirmPasswordTextField.getText();
         String codeInput = codeTextField.getText().toLowerCase();
 
+        String regex = "^[a-zA-Z0-9]+$";
+        if (!usernameInput.matches(regex) || !passwordInput.matches(regex)) {
+            JOptionPane.showMessageDialog(this, "用户名或密码不能含有特殊字符！");
+            return;
+        }
+
         if (usernameInput.isEmpty() || passwordInput.isEmpty() || confirmPasswordInput.isEmpty() || codeInput.isEmpty()) {
             JOptionPane.showMessageDialog(this, "请完善注册信息！");
             return;
