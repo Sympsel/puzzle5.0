@@ -140,8 +140,11 @@ public class LoginGUI extends MainJFrame {
     private void setButtons() {
         JPanel panel = new JPanel();
         JButton registerButton = createButton("注册", 100, 30, true, _ -> {
-            RegisterGUI registerGUI = new RegisterGUI();
-            registerGUI.setTextField(usernameTextField.getText(), "", "", "");
+            String usernameTextFieldText = usernameTextField.getText();
+            if (!UserManager.userExists(usernameTextFieldText)) {
+                RegisterGUI registerGUI = new RegisterGUI();
+                registerGUI.setTextField(usernameTextFieldText, "", "", "");
+            }
             dispose();
         });
         JButton loginButton = createButton("登录", 100, 30, true, _ -> loginVerify());
