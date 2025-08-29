@@ -2,7 +2,9 @@ package ui;
 
 import cn.hutool.core.date.DateUtil;
 import entity.MainJFrame;
+import lombok.Setter;
 import util.Config;
+import util.ImageHandle;
 import util.UserManager;
 import info.Record;
 import util.GUIUtil;
@@ -11,6 +13,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
+import java.util.Objects;
 import java.util.Random;
 
 public class GameGUI extends MainJFrame {
@@ -33,32 +36,30 @@ public class GameGUI extends MainJFrame {
      */
     private final int height;
     /**
+     *
      * 当前图片
      */
-    private String path;
+    @Setter
+    private String dirPath;
 
     public GameGUI() {
         super();
-        System.out.println("当前用户：" + UserManager.getOnlineUser().getUsername());
+        String onlineUsername = UserManager.getOnlineUser().getUsername();
+        System.out.println("当前用户：" + onlineUsername);
 
         this.rows = Config.getInt("rows");
         this.cols = Config.getInt("cols");
         this.width = Config.getInt("widthWhole");
         this.height = Config.getInt("heightWhole");
 
+        ImageHandle.splitImages("userData/" + onlineUsername + "/images",
+                "run", rows, cols, width, height);
+
         this.step = 0;
         this.time = 0;
 
         // todo 从在线用户加载图片
-        this.path = Config.getStr("userDataDir") + "/" + UserManager.getOnlineUser() + "/images/1.jpg";
-
-        if (!new File(path).exists()) {
-            this.path = (String) Config.get("defaultImage");
-            assert path != null;
-            if (!new File(path).exists()) {
-                throw new RuntimeException("图片不存在");
-            }
-        }
+        this.dirPath = "run/4";
 
         setSize(400, 400);
         initComponents();
@@ -79,7 +80,6 @@ public class GameGUI extends MainJFrame {
             time++;
             // 实时更新显示
             updateInfoDisplay();
-            System.out.println("Time: " + time + " seconds");
         });
 
         addKeyListener(new KeyAdapter() {
@@ -103,7 +103,7 @@ public class GameGUI extends MainJFrame {
 
                 if (code == KeyEvent.VK_Q) {
                     Graphics g = imageView.getGraphics();
-                    imageView.drawImage(g, imageView.getImage(), 0, 0, imageView.getWidth(), imageView.getHeight());
+                    imageView.loadOrUpdateImageResources(g, imageView.getImage(), 0, 0, imageView.getWidth(), imageView.getHeight());
                     g.dispose();
                 }
             }
@@ -160,22 +160,15 @@ public class GameGUI extends MainJFrame {
     }
 
     private void replay() {
-        System.out.println("重新开始");
-
         step = 0;
         time = 0;
-        updateInfoDisplay(); // 重置显示
-
+        updateInfoDisplay();
         if (timer != null) {
             timer.stop();
         }
-
         disruptImage();
-
-        // 请求焦点，确保键盘监听器正常工作
         requestFocusInWindow();
 
-        // 重新绘制
         imageView.repaint();
     }
 
@@ -218,6 +211,18 @@ public class GameGUI extends MainJFrame {
         restartItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, 0));
         restartItem.addActionListener(_ -> replay());
 
+        JMenuItem randomItem = new JMenuItem("随机图片");
+        randomItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0));
+        randomItem.addActionListener(_ -> {
+            int countOfImages = getCountOfImages();
+            if (countOfImages == 0) {
+                randomItem.setEnabled(false);
+            } else {
+                randomItem.setEnabled(true);
+                randomImage(countOfImages);
+            }
+        });
+
         JMenuItem addImageItem = new JMenuItem("添加图片");
         addImageItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, 0));
         addImageItem.addActionListener(_ -> addImage());
@@ -227,14 +232,38 @@ public class GameGUI extends MainJFrame {
         usrInfoItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, 0));
         usrInfoItem.addActionListener(_ -> getHistory());
 
-        addAll(functionMenu, restartItem);
+        addAll(functionMenu, restartItem, randomItem);
         functionMenu.addSeparator();
         addAll(functionMenu, addImageItem, usrInfoItem);
         functionMenu.addSeparator();
     }
 
+    private void randomImage(int count) {
+        Random r = new Random();
+        int id = r.nextInt(count) + 1;
+        this.dirPath = "run/" + id;
+        imageView.loadOrUpdateImageResources(dirPath, rows, cols);
+        disruptImage(); // 重新打乱图片
+        imageView.repaint();
+    }
+
+    private int getCountOfImages() {
+        String imageDirPath = Config.getStr("userDataDir") + "/" + UserManager.getOnlineUser().getUsername() + "/images";
+        File imageDir = new File(imageDirPath);
+        if (!imageDir.exists()) {
+            return 0;
+        }
+        int cnt = 0;
+        for (File file : Objects.requireNonNull(imageDir.listFiles())) {
+            if (file.isFile()) {
+                cnt++;
+            }
+        }
+        return cnt;
+    }
+
     private void initImage() {
-        imageView = new ImageView(path, width, height, rows, cols);
+        imageView = new ImageView(dirPath, rows, cols);
         imageView.setData(new int[rows][cols]);
         disruptImage();
     }
@@ -317,20 +346,6 @@ public class GameGUI extends MainJFrame {
                     step++;
                 }
                 break;
-        }
-    }
-
-    @SuppressWarnings("unused")
-    public static void testPrint(int[][] data) {
-        if (data == null) {
-            System.out.println("data is null");
-            return;
-        }
-        for (int[] ints : data) {
-            for (int val : ints) {
-                System.out.print(val + " ");
-            }
-            System.out.println();
         }
     }
 }
