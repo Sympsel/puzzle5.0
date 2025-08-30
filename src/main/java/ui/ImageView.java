@@ -44,6 +44,8 @@ public class ImageView extends JPanel {
             throw new RuntimeException("目录不存在或为空: " + dirPath);
         }
 
+        // todo 修复为当前用户的图片
+
         String type = ImageHandle.getImageType(files, "whole");
 
         File wholeImage;
