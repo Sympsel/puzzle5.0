@@ -1,5 +1,4 @@
 {
-    "lastLoginUsername": "sympsel",
     "defaultAvatar": "src/main/java/resource/default_avatar.png",
     "defaultImage": "src/main/java/resource/default_image.png",
     "rows": 4,
@@ -12,5 +11,6 @@
         "jpg"
     ],
     "userDataDir": "userData",
-    "randomCount": 1000
+    "randomCount": 1000,
+    "runPath": "run"
 }

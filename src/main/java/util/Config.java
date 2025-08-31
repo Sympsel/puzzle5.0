@@ -88,6 +88,39 @@ public class Config {
         }
     }
 
+    /**
+     * 从配置文件中移除指定的键值对
+     * @param key 要移除的键
+     */
+    public static void remove(String key) {
+        Map<String, Object> config = new HashMap<>();
+
+        // 先读取现有配置
+        try {
+            if (FileUtil.exist(configFile)) {
+                String content = FileUtil.readUtf8String(configFile);
+                if (content != null && !content.isEmpty()) {
+                    config = JSONUtil.toBean(content, Map.class);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return; // 如果读取失败，直接返回
+        }
+
+        // 移除指定键
+        if (config.containsKey(key)) {
+            config.remove(key);
+
+            // 保存更新后的配置
+            try {
+                FileUtil.writeUtf8String(JSONUtil.formatJsonStr(JSONUtil.toJsonStr(config)), configFile);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     public static List<String> getStringList(String key) {
         try {
             if (FileUtil.exist(configFile)) {

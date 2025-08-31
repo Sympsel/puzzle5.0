@@ -32,36 +32,57 @@ public class ImageView extends JPanel {
     }
 
     public void loadOrUpdateImageResources(String dirPath, int rows, int cols) {
-        this.rows = rows;
-        this.cols = cols;
-        if (data == null || data.length != rows || data[0].length != cols) {
-            data = new int[rows][cols];
-        }
         File dir = new File(dirPath);
         File[] files = dir.listFiles();
+
+        boolean useDefaultImage = false;
+
         if (!dir.exists() || !dir.isDirectory() || Objects.requireNonNull(files).length == 0) {
-            ImageHandle.splitImage(Config.getStr("defaultImage"), "run", rows, cols, Config.getInt("widthWhole"), Config.getInt("heightWhole"));
-            throw new RuntimeException("目录不存在或为空: " + dirPath);
+            useDefaultImage = true;
+        } else {
+            String type = ImageHandle.getImageType(files, "whole");
+            File wholeImage = null;
+            if (type != null) {
+                wholeImage = new File(dir, "whole." + type);
+            } else {
+                useDefaultImage = true;
+            }
+
+            if (!useDefaultImage  && !wholeImage.exists()) {
+                useDefaultImage = true;
+            }
         }
 
-        // todo 修复为当前用户的图片
+        if (useDefaultImage) {
+            String defaultRunPlace = Config.getStr("runPath") + "/0";
+            ImageHandle.splitImage(Config.getStr("defaultImage"), defaultRunPlace, rows, cols, Config.getInt("widthWhole"), Config.getInt("heightWhole"));
+            dir = new File(defaultRunPlace);
+        }
 
-        String type = ImageHandle.getImageType(files, "whole");
+        String type = ImageHandle.getImageType(Objects.requireNonNull(dir.listFiles()), "whole");
 
         File wholeImage;
         if (type != null) {
             wholeImage = new File(dir, "whole." + type);
         } else {
-            // 如果没有whole文件，尝试使用默认图片
-            wholeImage = new File(Config.getStr("defaultImage"));
+            throw new RuntimeException("未检测到whole文件！");
         }
+
         if (!wholeImage.exists()) {
             throw new RuntimeException("未检测到whole文件！");
         }
 
         this.image = new ImageIcon(wholeImage.getPath()).getImage();
+        this.rows = rows;
+        this.cols = cols;
+
+        if (data == null || data.length != rows || data[0].length != cols) {
+            data = new int[rows][cols];
+        }
+
         setPreferredSize(new Dimension(image.getWidth(null), image.getHeight(null)));
     }
+
 
     public ImageView(String filePath, int rows, int cols) {
         loadOrUpdateImageResources(filePath, rows, cols);

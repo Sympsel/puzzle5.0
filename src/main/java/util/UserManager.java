@@ -211,4 +211,9 @@ public class UserManager {
         userInfoGUI.refresh();
     }
 
+    public static void removeRunData() {
+        FileDeal.deleteDirectory(new File(Config.getStr("runPath")));
+        Config.remove("lastLoginUsername");
+        setOnlineUser(null);
+    }
 }

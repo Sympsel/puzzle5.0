@@ -20,13 +20,12 @@ public class RegisterGUI extends MainJFrame {
     private JTextField passwordTextField;
     private JTextField confirmPasswordTextField;
     private JTextField codeTextField;
+    private JLabel codeDisplayLabel; // 新增：验证码显示标签
 
     private String code;
     public RegisterGUI() {
         super();
         code = CodeGenerator.getCode();
-        // todo 显示到ui上
-        System.out.println("code: " + code);
         initTextField();
         initComponents();
         setSize(400, 400);
@@ -114,7 +113,31 @@ public class RegisterGUI extends MainJFrame {
         gbc.insets = new Insets(5, 5, 10, 5);
 
         TextFieldLayout(panel, gbc, confirmPasswordTextField, "确认密码：", 2, 100, 30);
-        TextFieldLayout(panel, gbc, codeTextField, "验证码：", 3, 100, 30);
+
+        // 修改验证码部分的布局
+        JPanel codePanel = new JPanel(new BorderLayout(5, 0));
+        codePanel.add(codeTextField, BorderLayout.CENTER);
+
+        // 创建验证码显示标签，设置大小和样式
+        codeDisplayLabel = new JLabel(code, SwingConstants.CENTER);
+        codeDisplayLabel.setPreferredSize(new Dimension(codeTextField.getPreferredSize().width / 2,
+                codeTextField.getPreferredSize().height));
+        codeDisplayLabel.setOpaque(true);
+        codeDisplayLabel.setBackground(Color.LIGHT_GRAY);
+        codeDisplayLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        codePanel.add(codeDisplayLabel, BorderLayout.EAST);
+
+        gbc.gridy = 3;
+        gbc.gridx = 0;
+        gbc.gridwidth = 1;
+        panel.add(new JLabel("验证码："), gbc);
+
+        gbc.gridx = 1;
+        gbc.gridwidth = 2;
+        gbc.weightx = 1.0;
+        panel.add(codePanel, gbc);
+        gbc.weightx = 0.0;
+
         TextFieldLayout(panel, gbc, usernameTextField, "用户名：", 0, 100, 30);
         TextFieldLayout(panel, gbc, passwordTextField, "密码：", 1, 100, 30);
 
@@ -157,8 +180,7 @@ public class RegisterGUI extends MainJFrame {
         if (!codeInput.equals(code.toLowerCase())) {
             JOptionPane.showMessageDialog(this, "验证码错误！");
             code = CodeGenerator.getCode();
-            // todo 显示到ui上
-            System.out.println("code: " + code);
+            codeDisplayLabel.setText(code); // 更新验证码显示
             return;
         }
 

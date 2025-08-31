@@ -3,6 +3,7 @@ package ui;
 import entity.MainJFrame;
 import info.User;
 import util.Config;
+import util.FileDeal;
 import util.UserManager;
 
 import javax.swing.*;
@@ -95,7 +96,7 @@ public class LoginGUI extends MainJFrame {
             File avatarFile = new File(avatarPath);
 
             if (!avatarFile.exists()) {
-                avatarPath = (String) Config.get("defaultAvatar");
+                avatarPath = Config.getStr("defaultAvatar");
             }
             ImageIcon originalIcon = new ImageIcon(avatarPath);
             Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
@@ -170,6 +171,9 @@ public class LoginGUI extends MainJFrame {
             if (user.getPassword().equals(password)) {
                 UserManager.setOnlineUser(user);
                 Config.saveLastUser(username);
+
+                // 清空上次运行目录
+                FileDeal.deleteDirectory(new File(Config.getStr("runPath")));
                 new GameGUI();
                 dispose();
             } else {

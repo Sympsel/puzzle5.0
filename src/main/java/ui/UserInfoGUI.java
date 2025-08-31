@@ -23,8 +23,10 @@ public class UserInfoGUI extends JDialog {
     private JLabel minStepsLabel;
     private JLabel minTimeLabel;
     private JLabel avatarLabel;
+    private Window parent;
 
-    public UserInfoGUI() {
+    public UserInfoGUI(Window parent) {
+        this.parent = parent;
         setTitle("用户数据");
         setSize(700, 500);
 
@@ -56,7 +58,6 @@ public class UserInfoGUI extends JDialog {
             data[i][1] = record.getStep();
             data[i][2] = record.getUseTime();
         }
-
     }
 
     // 创建顶部面板
@@ -89,7 +90,8 @@ public class UserInfoGUI extends JDialog {
         // 可配置的按钮列表
         JButton[] buttons = {
                 createButton("设置头像", _ -> setAvatar()),
-                createButton("清空记录", _ -> confirmAndClearRecords(onlineUser))
+                createButton("清空记录", _ -> confirmAndClearRecords(onlineUser)),
+                createButton("退出登录", _ -> logout())
         };
 
         for (JButton button : buttons) {
@@ -97,6 +99,21 @@ public class UserInfoGUI extends JDialog {
         }
 
         return buttonPanel;
+    }
+
+    private void logout() {
+        int i = JOptionPane.showOptionDialog(this, "确定要退出登录吗？", "退出登录",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, new Object[]{"确定", "取消"}, "取消");
+
+        if (i == JOptionPane.NO_OPTION) {
+            return;
+        }
+        UserManager.removeRunData();
+
+        parent.dispose();
+        this.dispose();
+        new LoginGUI();
     }
 
     private JButton createButton(String text, ActionListener listener) {

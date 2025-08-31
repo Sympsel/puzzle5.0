@@ -3,11 +3,8 @@ package ui;
 import cn.hutool.core.date.DateUtil;
 import entity.MainJFrame;
 import lombok.Setter;
-import util.Config;
-import util.ImageHandle;
-import util.UserManager;
+import util.*;
 import info.Record;
-import util.GUIUtil;
 
 import javax.swing.*;
 import java.awt.*;
@@ -52,14 +49,16 @@ public class GameGUI extends MainJFrame {
         this.width = Config.getInt("widthWhole");
         this.height = Config.getInt("heightWhole");
 
+        String runPath = Config.getStr("runPath");
+
         ImageHandle.splitImages("userData/" + onlineUsername + "/images",
-                "run", rows, cols, width, height);
+                runPath, rows, cols, width, height);
 
         this.step = 0;
         this.time = 0;
 
         // todo 从在线用户加载图片
-        this.dirPath = "run/4";
+        this.dirPath = runPath + "/0";
 
         setSize(400, 400);
         initComponents();
@@ -230,20 +229,37 @@ public class GameGUI extends MainJFrame {
 
         JMenuItem usrInfoItem = new JMenuItem("用户信息");
         usrInfoItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, 0));
-        usrInfoItem.addActionListener(_ -> getHistory());
+        usrInfoItem.addActionListener(_ -> getUserInfo());
+
+        JMenuItem logoutItem = new JMenuItem("退出登录");
+        logoutItem.addActionListener(_ -> logout());
 
         addAll(functionMenu, restartItem, randomItem);
         functionMenu.addSeparator();
         addAll(functionMenu, addImageItem, usrInfoItem);
         functionMenu.addSeparator();
+        addAll(functionMenu, logoutItem);
+    }
+
+    private void logout() {
+        int i = JOptionPane.showOptionDialog(this, "确定要退出登录吗？", "退出登录",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, new Object[]{"确定", "取消"}, "取消");
+        if (i == JOptionPane.NO_OPTION) {
+            return;
+        }
+        // 调用统一的登出逻辑
+        UserManager.removeRunData();
+        new LoginGUI();
+        dispose();
     }
 
     private void randomImage(int count) {
         Random r = new Random();
         int id = r.nextInt(count) + 1;
-        this.dirPath = "run/" + id;
+        this.dirPath = Config.getStr("runPath") + "/" + id;
         imageView.loadOrUpdateImageResources(dirPath, rows, cols);
-        disruptImage(); // 重新打乱图片
+        disruptImage();
         imageView.repaint();
     }
 
@@ -264,6 +280,7 @@ public class GameGUI extends MainJFrame {
 
     private void initImage() {
         imageView = new ImageView(dirPath, rows, cols);
+//        imageView.setBackground(Color.GREEN); // 调试用背景
         imageView.setData(new int[rows][cols]);
         disruptImage();
     }
@@ -275,8 +292,8 @@ public class GameGUI extends MainJFrame {
         });
     }
 
-    private void getHistory() {
-        new UserInfoGUI();
+    private void getUserInfo() {
+        new UserInfoGUI(this);
     }
 
     private void recoverImage() {
@@ -322,25 +339,25 @@ public class GameGUI extends MainJFrame {
 
     private void move(int VK_CODE) {
         switch (VK_CODE) {
-            case 37:
+            case KeyEvent.VK_LEFT:
                 if (x != 0) {
                     swap(x - 1, y);
                     step++;
                 }
                 break;
-            case 38:
+            case KeyEvent.VK_UP:
                 if (y != 0) {
                     swap(x, y - 1);
                     step++;
                 }
                 break;
-            case 39:
+            case KeyEvent.VK_RIGHT:
                 if (x != cols - 1) {
                     swap(x + 1, y);
                     step++;
                 }
                 break;
-            case 40:
+            case KeyEvent.VK_DOWN:
                 if (y != rows - 1) {
                     swap(x, y + 1);
                     step++;
