@@ -12,5 +12,6 @@
     ],
     "userDataDir": "userData",
     "randomCount": 1000,
-    "runPath": "run"
+    "runPath": "run",
+    "lastLoginUsername": "sympsel"
 }

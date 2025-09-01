@@ -39,7 +39,7 @@ public class UserManager {
     }
 
     public static void addImage(String username, String imagePath) {
-        String basePath = "userData/" + username.toLowerCase() + "/images";
+        String basePath = Config.getStr("userDataDir") + "/" + username.toLowerCase() + "/images";
         File imageDir = new File(basePath);
 
         if (!imageDir.exists()) {

@@ -1,9 +1,7 @@
-package ui;
+package util;
 
 import lombok.Getter;
 import lombok.Setter;
-import util.Config;
-import util.ImageHandle;
 
 import javax.swing.*;
 import java.awt.*;

@@ -3,6 +3,8 @@ package ui;
 import cn.hutool.core.io.FileUtil;
 import info.Record;
 import info.User;
+import util.Config;
+import util.FileDeal;
 import util.UserManager;
 import util.GUIUtil;
 
@@ -23,12 +25,12 @@ public class UserInfoGUI extends JDialog {
     private JLabel minStepsLabel;
     private JLabel minTimeLabel;
     private JLabel avatarLabel;
-    private Window parent;
+    private final Window parent;
 
     public UserInfoGUI(Window parent) {
         this.parent = parent;
         setTitle("用户数据");
-        setSize(700, 500);
+        setSize(700, 600);
 
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -65,10 +67,8 @@ public class UserInfoGUI extends JDialog {
         JPanel panel = new JPanel(new BorderLayout(20, 20));
         panel.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        // 左侧面板 - 包含头像和用户名
         JPanel leftPanel = new JPanel(new BorderLayout(5, 0));
 
-        // 使用工具类创建头像和用户标签
         User onlineUser = UserManager.getOnlineUser();
         avatarLabel = GUIUtil.createAvatarLabel(onlineUser.getUsername(), 50);
         JLabel userLabel = GUIUtil.createUserLabel(onlineUser, new Font("微软雅黑", Font.BOLD, 16));
@@ -76,7 +76,6 @@ public class UserInfoGUI extends JDialog {
         leftPanel.add(avatarLabel, BorderLayout.WEST);
         leftPanel.add(userLabel, BorderLayout.CENTER);
 
-        // 功能按钮区域
         JPanel rightPanel = getButtonPanel(onlineUser);
 
         panel.add(leftPanel, BorderLayout.WEST);
@@ -91,26 +90,43 @@ public class UserInfoGUI extends JDialog {
         JButton[] buttons = {
                 createButton("设置头像", _ -> setAvatar()),
                 createButton("清空记录", _ -> confirmAndClearRecords(onlineUser)),
-                createButton("退出登录", _ -> logout())
+                createButton("退出登录", _ -> logout()),
+                createButton("注销账号", _ -> cancelAccount())
         };
 
         for (JButton button : buttons) {
             buttonPanel.add(button);
         }
-
         return buttonPanel;
+    }
+
+    private void cancelAccount() {
+        int i = JOptionPane.showOptionDialog(this, "确定要注销登录吗？这将删除你所有信息", "注销账号",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, new Object[]{"确定", "取消"}, "取消");
+        if (i == JOptionPane.NO_OPTION) {
+            return;
+        }
+        User onlineUser = UserManager.getOnlineUser();
+        UserManager.removeUser(onlineUser);
+        UserManager.removeRunData();
+        File userDataDir = new File(Config.getStr("userDataDir") + "/" + onlineUser.getUsername());
+        if (userDataDir.exists()) {
+            FileDeal.deleteDirectory(userDataDir);
+        }
+        parent.dispose();
+        this.dispose();
+        new LoginGUI();
     }
 
     private void logout() {
         int i = JOptionPane.showOptionDialog(this, "确定要退出登录吗？", "退出登录",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
                 null, new Object[]{"确定", "取消"}, "取消");
-
         if (i == JOptionPane.NO_OPTION) {
             return;
         }
         UserManager.removeRunData();
-
         parent.dispose();
         this.dispose();
         new LoginGUI();
@@ -145,7 +161,145 @@ public class UserInfoGUI extends JDialog {
     private JPanel createCenterPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
+        JTabbedPane tabbedPane = new JTabbedPane();
+        tabbedPane.addTab("历史记录", createHistoryPanel());
+         tabbedPane.addTab("图片管理", createImageManagementPanel());
+         tabbedPane.addTab("设置", createSettingsPanel());
+        panel.add(tabbedPane, BorderLayout.CENTER);
+        return panel;
+    }
 
+    private JPanel createSettingsPanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // 左侧面板 - 配置项列表
+        JPanel leftPanel = new JPanel(new BorderLayout());
+        leftPanel.setBorder(BorderFactory.createTitledBorder("配置项"));
+        leftPanel.setPreferredSize(new Dimension(150, 0));
+
+        // 配置项列表
+        String[] configItems = {"用户数据路径", "运行路径", "默认头像", "默认图片", "支持的图片格式"};
+        JList<String> configList = new JList<>(configItems);
+        configList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        configList.setSelectedIndex(0);
+
+        JScrollPane listScrollPane = new JScrollPane(configList);
+        leftPanel.add(listScrollPane, BorderLayout.CENTER);
+
+        // 右侧面板 - 配置详情
+        JPanel rightPanel = new JPanel(new BorderLayout());
+        rightPanel.setBorder(BorderFactory.createTitledBorder("配置详情"));
+
+        // 创建卡片面板用于切换不同配置项的详情
+        JPanel detailPanel = new JPanel(new CardLayout());
+
+        // 用户数据路径配置面板
+        JPanel userDataDirPanel = createConfigDetailPanel("userDataDir", "用户数据存储路径");
+        detailPanel.add(userDataDirPanel, "用户数据路径");
+
+        // 运行路径配置面板
+        JPanel runPathPanel = createConfigDetailPanel("runPath", "程序运行时数据路径");
+        detailPanel.add(runPathPanel, "运行路径");
+
+        // 默认头像配置面板
+        JPanel defaultAvatarPanel = createConfigDetailPanel("defaultAvatar", "默认头像路径");
+        detailPanel.add(defaultAvatarPanel, "默认头像");
+
+        // 默认图片配置面板
+        JPanel defaultImagePanel = createConfigDetailPanel("defaultImage", "默认游戏图片路径");
+        detailPanel.add(defaultImagePanel, "默认图片");
+
+        rightPanel.add(detailPanel, BorderLayout.CENTER);
+
+        // 监听列表选择变化
+        configList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                String selected = configList.getSelectedValue();
+                CardLayout cl = (CardLayout) (detailPanel.getLayout());
+                cl.show(detailPanel, selected);
+            }
+        });
+
+        panel.add(leftPanel, BorderLayout.WEST);
+        panel.add(rightPanel, BorderLayout.CENTER);
+
+        return panel;
+    }
+
+    private JPanel createConfigDetailPanel(String configKey, String description) {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // 描述标签
+        JLabel descLabel = new JLabel(description);
+        descLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        panel.add(descLabel, BorderLayout.NORTH);
+
+        // 配置值显示和编辑区域
+        JPanel valuePanel = new JPanel(new BorderLayout(5, 5));
+
+        JLabel valueLabel = new JLabel("当前值:");
+        JTextField valueField = new JTextField(Config.getStr(configKey));
+        valueField.setEditable(false);
+
+        JButton editButton = new JButton("修改");
+        JButton selectButton = new JButton("选择文件");
+
+        // 根据配置项类型决定是否显示文件选择按钮
+        if (configKey.contains("avatar") || configKey.contains("image")) {
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            buttonPanel.add(editButton);
+            buttonPanel.add(selectButton);
+
+            selectButton.addActionListener(_ ->
+                GUIUtil.showFileSelectionDialog(this, "选择文件", filePath -> {
+                    Config.set(configKey, filePath);
+//                    Config.save();
+                    valueField.setText(filePath);
+                    JOptionPane.showMessageDialog(this, "配置已更新！");
+                }));
+        } else {
+            editButton.setText("编辑");
+        }
+
+        editButton.addActionListener(_ -> {
+            String newValue = JOptionPane.showInputDialog(this,
+                    "请输入新的值:",
+                    Config.getStr(configKey));
+            if (newValue != null && !newValue.trim().isEmpty()) {
+                Config.set(configKey, newValue);
+//                Config.save();
+                valueField.setText(newValue);
+                JOptionPane.showMessageDialog(this, "配置已更新！");
+            }
+        });
+
+        valuePanel.add(valueLabel, BorderLayout.WEST);
+        valuePanel.add(valueField, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        buttonPanel.add(editButton);
+        if (configKey.contains("avatar") || configKey.contains("image")) {
+            buttonPanel.add(selectButton);
+        }
+
+        valuePanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        panel.add(valuePanel, BorderLayout.CENTER);
+
+        // 显示配置键名
+        JLabel keyLabel = new JLabel("配置键: " + configKey);
+        keyLabel.setFont(new Font("微软雅黑", Font.ITALIC, 12));
+        keyLabel.setForeground(Color.GRAY);
+        panel.add(keyLabel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private JPanel createHistoryPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JPanel mainPanel = new JPanel(new BorderLayout());
         String[] columns = {"记录时间", "步数", "用时(秒)"};
         loadHistory();
         DefaultTableModel model = new DefaultTableModel(data, columns) {
@@ -162,23 +316,15 @@ public class UserInfoGUI extends JDialog {
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         table.setDefaultRenderer(Object.class, centerRenderer);
-        // 禁止重新排列列
         table.getTableHeader().setReorderingAllowed(false);
 
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
-        return panel;
-    }
-
-    // 创建底部面板（保持不变）
-    private JPanel createBottomPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
-
-        // 修改为4列统计信息
-        JPanel statsPanel = new JPanel(new GridLayout(1, 4, 10, 10));
-        statsPanel.setBorder(BorderFactory.createTitledBorder("统计信息"));
+        mainPanel.add(new JScrollPane(table), BorderLayout.CENTER);
 
         updateData();
+
+        JPanel statsPanel = new JPanel(new GridLayout(1, 4, 10, 10));
+        statsPanel.setBorder(BorderFactory.createTitledBorder("统计信息"));
+        statsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         Font statsFont = new Font("微软雅黑", Font.BOLD, 14);
         avgStepsLabel.setFont(statsFont);
@@ -191,13 +337,35 @@ public class UserInfoGUI extends JDialog {
         statsPanel.add(minStepsLabel);
         statsPanel.add(minTimeLabel);
 
+        mainPanel.add(statsPanel, BorderLayout.SOUTH);
+
+        panel.add(mainPanel, BorderLayout.CENTER);
+        return panel;
+    }
+
+
+    private JPanel createImageManagementPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JLabel titleLabel = new JLabel("图片管理功能正在开发中...");
+
+        titleLabel.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(titleLabel, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel createBottomPanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
+
+        // 只保留操作按钮
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton closeButton = new JButton("关闭");
         closeButton.addActionListener(_ -> dispose());
         actionPanel.add(closeButton);
 
-        panel.add(statsPanel, BorderLayout.CENTER);
-        panel.add(actionPanel, BorderLayout.SOUTH);
+        panel.add(actionPanel, BorderLayout.CENTER);
 
         return panel;
     }
@@ -218,9 +386,7 @@ public class UserInfoGUI extends JDialog {
         for (Object[] row : data) {
             model.addRow(row);
         }
-        // 重新计算并更新统计信息
         updateData();
-        // 重新验证和重绘
         revalidate();
         repaint();
     }
@@ -232,7 +398,7 @@ public class UserInfoGUI extends JDialog {
         long minTime = 0;
 
         TreeSet<Record> records = UserManager.getOnlineUser().getRecords();
-        if (records != null) {
+        if (records != null && !records.isEmpty()) {
             for (Record record : records) {
                 avgSteps += record.getStep();
                 avgTime += record.getUseTime();
@@ -242,6 +408,11 @@ public class UserInfoGUI extends JDialog {
             int size = records.size();
             avgSteps /= size;
             avgTime /= size;
+        } else {
+            avgSteps = -1;
+            avgTime = -1;
+            minSteps = -1;
+            minTime = -1;
         }
 
         avgStepsLabel = new JLabel(String.format("平均步数: %.1f", avgSteps), JLabel.CENTER);
