@@ -15,6 +15,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.util.Objects;
 import java.util.TreeSet;
 
 public class UserInfoGUI extends JDialog {
@@ -30,7 +31,7 @@ public class UserInfoGUI extends JDialog {
     public UserInfoGUI(Window parent) {
         this.parent = parent;
         setTitle("用户数据");
-        setSize(700, 600);
+        setSize(700, 410);
 
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -179,7 +180,8 @@ public class UserInfoGUI extends JDialog {
         leftPanel.setPreferredSize(new Dimension(150, 0));
 
         // 配置项列表
-        String[] configItems = {"用户数据路径", "运行路径", "默认头像", "默认图片", "支持的图片格式"};
+        String[] configItems = {"用户数据路径", "运行路径", "默认头像", "默认图片", "图片逆向打乱次数",
+                "游戏整图宽度", "游戏整图高度", "游戏图片行数", "游戏图片列数"};
         JList<String> configList = new JList<>(configItems);
         configList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         configList.setSelectedIndex(0);
@@ -209,6 +211,21 @@ public class UserInfoGUI extends JDialog {
         // 默认图片配置面板
         JPanel defaultImagePanel = createConfigDetailPanel("defaultImage", "默认游戏图片路径");
         detailPanel.add(defaultImagePanel, "默认图片");
+
+        JPanel disruptStepPanel = createConfigDetailPanel("randomCount", "图片逆向打乱次数");
+        detailPanel.add(disruptStepPanel, "图片逆向打乱次数");
+
+        JPanel widthPanel = createConfigDetailPanel("widthWhole", "游戏整图宽度");
+        detailPanel.add(widthPanel, "游戏整图宽度");
+
+        JPanel heightPanel = createConfigDetailPanel("heightWhole", "游戏整图高度");
+        detailPanel.add(heightPanel, "游戏整图高度");
+
+        JPanel rowsPanel = createConfigDetailPanel("rows", "游戏图片行数");
+        detailPanel.add(rowsPanel, "游戏图片行数");
+
+        JPanel colsPanel = createConfigDetailPanel("cols", "游戏图片列数");
+        detailPanel.add(colsPanel, "游戏图片列数");
 
         rightPanel.add(detailPanel, BorderLayout.CENTER);
 
@@ -240,7 +257,15 @@ public class UserInfoGUI extends JDialog {
         JPanel valuePanel = new JPanel(new BorderLayout(5, 5));
 
         JLabel valueLabel = new JLabel("当前值:");
-        JTextField valueField = new JTextField(Config.getStr(configKey));
+        String text;
+        if (Config.get(configKey) instanceof String) {
+            text = Config.getStr(configKey);
+        } else if (Config.get(configKey) instanceof Integer) {
+            text = String.valueOf(Config.getInt(configKey));
+        } else {
+            throw new RuntimeException("未知类型: " + Objects.requireNonNull(Config.get(configKey)).getClass().getName());
+        }
+        JTextField valueField = new JTextField(text);
         valueField.setEditable(false);
 
         JButton editButton = new JButton("修改");
@@ -257,7 +282,6 @@ public class UserInfoGUI extends JDialog {
                     Config.set(configKey, filePath);
 //                    Config.save();
                     valueField.setText(filePath);
-                    JOptionPane.showMessageDialog(this, "配置已更新！");
                 }));
         } else {
             editButton.setText("编辑");
@@ -265,13 +289,15 @@ public class UserInfoGUI extends JDialog {
 
         editButton.addActionListener(_ -> {
             String newValue = JOptionPane.showInputDialog(this,
-                    "请输入新的值:",
-                    Config.getStr(configKey));
+                    "请输入新的值:", Config.get(configKey));
             if (newValue != null && !newValue.trim().isEmpty()) {
-                Config.set(configKey, newValue);
+                if (newValue.matches("\\d+")) {
+                    Config.set(configKey, Integer.parseInt(newValue));
+                } else {
+                    Config.set(configKey, newValue);
+                }
 //                Config.save();
                 valueField.setText(newValue);
-                JOptionPane.showMessageDialog(this, "配置已更新！");
             }
         });
 
