@@ -294,6 +294,7 @@ public class GameGUI extends MainJFrame {
 
     private void getUserInfo() {
         new UserInfoGUI(this);
+        this.setVisible(false);
     }
 
     private void recoverImage() {
