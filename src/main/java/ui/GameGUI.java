@@ -238,13 +238,13 @@ public class GameGUI extends MainJFrame {
         int i = JOptionPane.showOptionDialog(this, "确定要退出登录吗？", "退出登录",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
                 null, new Object[]{"确定", "取消"}, "取消");
-        if (i == JOptionPane.NO_OPTION) {
-            return;
+        if (i == JOptionPane.YES_OPTION) {
+            // 调用统一的登出逻辑
+            UserManager.removeRunData();
+            new LoginGUI();
+            dispose();
         }
-        // 调用统一的登出逻辑
-        UserManager.removeRunData();
-        new LoginGUI();
-        dispose();
+
     }
 
     private void randomImage(int count) {

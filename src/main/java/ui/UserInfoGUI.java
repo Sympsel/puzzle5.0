@@ -122,32 +122,31 @@ public class UserInfoGUI extends JDialog {
         int i = JOptionPane.showOptionDialog(this, "确定要注销登录吗？这将删除你所有信息", "注销账号",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
                 null, new Object[]{"确定", "取消"}, "取消");
-        if (i == JOptionPane.NO_OPTION) {
-            return;
+        if (i == JOptionPane.YES_OPTION) {
+            User onlineUser = UserManager.getOnlineUser();
+            UserManager.removeUser(onlineUser);
+            UserManager.removeRunData();
+            File userDataDir = new File(Config.getStr("userDataDir") + "/" + onlineUser.getUsername());
+            if (userDataDir.exists()) {
+                FileDeal.deleteDirectory(userDataDir);
+            }
+            parent.dispose();
+            this.dispose();
+            new LoginGUI();
         }
-        User onlineUser = UserManager.getOnlineUser();
-        UserManager.removeUser(onlineUser);
-        UserManager.removeRunData();
-        File userDataDir = new File(Config.getStr("userDataDir") + "/" + onlineUser.getUsername());
-        if (userDataDir.exists()) {
-            FileDeal.deleteDirectory(userDataDir);
-        }
-        parent.dispose();
-        this.dispose();
-        new LoginGUI();
     }
 
     private void logout() {
         int i = JOptionPane.showOptionDialog(this, "确定要退出登录吗？", "退出登录",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
                 null, new Object[]{"确定", "取消"}, "取消");
-        if (i == JOptionPane.NO_OPTION) {
-            return;
+        if (i == JOptionPane.YES_OPTION) {
+            UserManager.removeRunData();
+            parent.dispose();
+            this.dispose();
+            new LoginGUI();
         }
-        UserManager.removeRunData();
-        parent.dispose();
-        this.dispose();
-        new LoginGUI();
+
     }
 
     private void confirmAndClearRecords(User onlineUser) {
