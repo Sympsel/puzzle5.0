@@ -134,8 +134,6 @@ public class LoginGUI extends MainJFrame {
         JLabel label = createLabel("拼图游戏 - 登录", 150, 50);
         panel.add(label);
         add(panel, BorderLayout.NORTH);
-        // todo 删除测试颜色
-        panel.setBackground(Color.cyan);
     }
 
     private void setButtons() {
@@ -153,8 +151,6 @@ public class LoginGUI extends MainJFrame {
         addAll(panel, registerButton, loginButton);
         panel.setSize(400, 100);
         panel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 20));
-        // todo 去除调试颜色
-        panel.setBackground(Color.green);
         add(panel, BorderLayout.SOUTH);
     }
 

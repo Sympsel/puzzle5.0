@@ -9,6 +9,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -49,7 +50,6 @@ public class UserInfoGUI extends JDialog {
         // 3. 底部面板 - 统计信息和操作按钮
         add(createBottomPanel(), BorderLayout.SOUTH);
 
-//        setAlwaysOnTop(true);
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -58,7 +58,6 @@ public class UserInfoGUI extends JDialog {
         });
         setModal(true);
         setVisible(true);
-
     }
 
     @Override
@@ -96,7 +95,7 @@ public class UserInfoGUI extends JDialog {
         leftPanel.add(avatarLabel, BorderLayout.WEST);
         leftPanel.add(userLabel, BorderLayout.CENTER);
 
-        JPanel rightPanel = getButtonPanel(onlineUser);
+        JPanel rightPanel = getButtonPanel();
 
         panel.add(leftPanel, BorderLayout.WEST);
         panel.add(rightPanel, BorderLayout.EAST);
@@ -104,12 +103,11 @@ public class UserInfoGUI extends JDialog {
         return panel;
     }
 
-    private JPanel getButtonPanel(User onlineUser) {
+    private JPanel getButtonPanel() {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         // 可配置的按钮列表
         JButton[] buttons = {
                 createButton("设置头像", _ -> setAvatar()),
-                createButton("清空记录", _ -> confirmAndClearRecords(onlineUser)),
                 createButton("退出登录", _ -> logout()),
                 createButton("注销账号", _ -> cancelAccount())
         };
@@ -513,7 +511,6 @@ public class UserInfoGUI extends JDialog {
             selectButton.addActionListener(_ ->
                 GUIUtil.showFileSelectionDialog(this, "选择文件", filePath -> {
                     Config.set(configKey, filePath);
-//                    Config.save();
                     valueField.setText(filePath);
                 }));
         } else {
@@ -529,7 +526,6 @@ public class UserInfoGUI extends JDialog {
                 } else {
                     Config.set(configKey, newValue);
                 }
-//                Config.save();
                 valueField.setText(newValue);
             }
         });
@@ -572,15 +568,54 @@ public class UserInfoGUI extends JDialog {
         table.setRowHeight(30);
         table.setFont(new Font("微软雅黑", Font.PLAIN, 14));
 
-        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
-        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
-        table.setDefaultRenderer(Object.class, centerRenderer);
-        table.getTableHeader().setReorderingAllowed(false);
+        // 设置表头样式
+        JTableHeader header = table.getTableHeader();
+        header.setFont(new Font("微软雅黑", Font.BOLD, 15));
+        header.setBackground(new Color(120, 120, 120));
+        header.setForeground(Color.WHITE);
+        header.setReorderingAllowed(false);
 
-        mainPanel.add(new JScrollPane(table), BorderLayout.CENTER);
+        // 设置表格隔行变色
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                                                           boolean isSelected, boolean hasFocus,
+                                                           int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+
+                // 设置隔行变色效果
+                if (!isSelected) {
+                    if (row % 2 == 0) {
+                        c.setBackground(Color.WHITE); // 偶数行白色背景
+                    } else {
+                        c.setBackground(new Color(240, 240, 240)); // 奇数行浅灰色背景
+                    }
+                }
+
+                // 设置文本居中对齐
+                setHorizontalAlignment(JLabel.CENTER);
+                return c;
+            }
+        });
+
+        // 创建一个包含表格和按钮的面板
+        JPanel tablePanel = new JPanel(new BorderLayout());
+
+        // 创建清空记录按钮面板并放置在北部（上方）
+        JPanel clearButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton clearButton = new JButton("清空记录");
+        clearButton.addActionListener(_ -> confirmAndClearRecords(UserManager.getOnlineUser()));
+        clearButtonPanel.add(clearButton);
+
+        // 将按钮面板和表格添加到tablePanel中
+        tablePanel.add(clearButtonPanel, BorderLayout.NORTH);
+        tablePanel.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        mainPanel.add(tablePanel, BorderLayout.CENTER);
 
         updateData();
 
+        // 统计信息面板
         JPanel statsPanel = new JPanel(new GridLayout(1, 4, 10, 10));
         statsPanel.setBorder(BorderFactory.createTitledBorder("统计信息"));
         statsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
