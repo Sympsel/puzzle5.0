@@ -1,4 +1,4 @@
-package info;
+package entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

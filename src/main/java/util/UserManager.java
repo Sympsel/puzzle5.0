@@ -2,8 +2,8 @@ package util;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.json.JSONUtil;
-import info.User;
-import info.Record;
+import entity.User;
+import entity.Record;
 import lombok.Getter;
 import lombok.Setter;
 import ui.UserInfoGUI;

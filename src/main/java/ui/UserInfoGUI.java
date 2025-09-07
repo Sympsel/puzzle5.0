@@ -1,8 +1,8 @@
 package ui;
 
 import cn.hutool.core.io.FileUtil;
-import info.Record;
-import info.User;
+import entity.Record;
+import entity.User;
 import util.*;
 
 import javax.swing.*;
@@ -10,12 +10,13 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
 import java.util.Objects;
 import java.util.TreeSet;
+
+import static util.GUIUtil.createButton;
 
 public class UserInfoGUI extends JDialog {
     private Object[][] data;
@@ -151,12 +152,6 @@ public class UserInfoGUI extends JDialog {
         new LoginGUI();
     }
 
-    private JButton createButton(String text, ActionListener listener) {
-        JButton button = new JButton(text);
-        button.addActionListener(listener);
-        return button;
-    }
-
     private void confirmAndClearRecords(User onlineUser) {
         int i = JOptionPane.showConfirmDialog(this, "确定要清空所有记录吗？", "提示", JOptionPane.YES_NO_OPTION);
         if (i == JOptionPane.YES_OPTION) {
@@ -196,10 +191,6 @@ public class UserInfoGUI extends JDialog {
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBorder(BorderFactory.createTitledBorder("配置项"));
         leftPanel.setPreferredSize(new Dimension(150, 0));
-
-        // 配置项列表，将数值配置项整合为一项
-        String[] configItems = {"用户数据路径", "运行路径", "默认头像", "默认图片", "图片逆向打乱次数",
-                "游戏整图宽度", "游戏整图高度", "游戏图片行数", "游戏图片列数"};
 
         // 将数值配置项整合为一项
         String[] configCategories = {"路径配置", "数值配置"};
@@ -320,20 +311,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(disruptStepField, gbc);
 
         gbc.gridx = 2;
-        JButton disruptStepButton = new JButton("修改");
-        disruptStepButton.addActionListener(e -> {
-            try {
-                int value = Integer.parseInt(disruptStepField.getText());
-                if (value > 0) {
-                    Config.set("randomCount", value);
-                    JOptionPane.showMessageDialog(this, "设置已保存！");
-                } else {
-                    JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入有效的整数！", "错误", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        JButton disruptStepButton = getjButton(disruptStepField);
         formPanel.add(disruptStepButton, gbc);
 
         // 游戏整图宽度
@@ -346,20 +324,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(widthField, gbc);
 
         gbc.gridx = 2;
-        JButton widthButton = new JButton("修改");
-        widthButton.addActionListener(e -> {
-            try {
-                int value = Integer.parseInt(widthField.getText());
-                if (value > 0) {
-                    Config.set("widthWhole", value);
-                    JOptionPane.showMessageDialog(this, "设置已保存！");
-                } else {
-                    JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入有效的整数！", "错误", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        JButton widthButton = createConfigButton(widthField, "widthWhole");
         formPanel.add(widthButton, gbc);
 
         // 游戏整图高度
@@ -372,20 +337,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(heightField, gbc);
 
         gbc.gridx = 2;
-        JButton heightButton = new JButton("修改");
-        heightButton.addActionListener(e -> {
-            try {
-                int value = Integer.parseInt(heightField.getText());
-                if (value > 0) {
-                    Config.set("heightWhole", value);
-                    JOptionPane.showMessageDialog(this, "设置已保存！");
-                } else {
-                    JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入有效的整数！", "错误", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        JButton heightButton = createConfigButton(heightField , "heightWhole");
         formPanel.add(heightButton, gbc);
 
         // 游戏图片行数
@@ -398,20 +350,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(rowsField, gbc);
 
         gbc.gridx = 2;
-        JButton rowsButton = new JButton("修改");
-        rowsButton.addActionListener(e -> {
-            try {
-                int value = Integer.parseInt(rowsField.getText());
-                if (value > 0) {
-                    Config.set("rows", value);
-                    JOptionPane.showMessageDialog(this, "设置已保存！");
-                } else {
-                    JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入有效的整数！", "错误", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        JButton rowsButton = createConfigButton(rowsField, "rows");
         formPanel.add(rowsButton, gbc);
 
         // 游戏图片列数
@@ -424,20 +363,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(colsField, gbc);
 
         gbc.gridx = 2;
-        JButton colsButton = new JButton("修改");
-        colsButton.addActionListener(e -> {
-            try {
-                int value = Integer.parseInt(colsField.getText());
-                if (value > 0) {
-                    Config.set("cols", value);
-                    JOptionPane.showMessageDialog(this, "设置已保存！");
-                } else {
-                    JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入有效的整数！", "错误", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        JButton colsButton = createConfigButton(colsField, "cols");
         formPanel.add(colsButton, gbc);
 
         // 添加一个保存所有配置的按钮
@@ -446,7 +372,7 @@ public class UserInfoGUI extends JDialog {
         gbc.gridwidth = 3;
         gbc.anchor = GridBagConstraints.CENTER;
         JButton saveAllButton = new JButton("保存所有数值配置");
-        saveAllButton.addActionListener(e -> {
+        saveAllButton.addActionListener(_ -> {
             boolean allValid = true;
             StringBuilder errorMsg = new StringBuilder("以下配置项输入有误:\n");
 
@@ -526,6 +452,28 @@ public class UserInfoGUI extends JDialog {
         panel.add(new JScrollPane(formPanel), BorderLayout.CENTER);
 
         return panel;
+    }
+
+    private JButton createConfigButton(JTextField widthField, String widthWhole) {
+        JButton widthButton = new JButton("修改");
+        widthButton.addActionListener(_ -> {
+            try {
+                int value = Integer.parseInt(widthField.getText());
+                if (value > 0) {
+                    Config.set(widthWhole, value);
+                    JOptionPane.showMessageDialog(this, "设置已保存！");
+                } else {
+                    JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "请输入有效的整数！", "错误", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        return widthButton;
+    }
+
+    private JButton getjButton(JTextField disruptStepField) {
+        return createConfigButton(disruptStepField, "randomCount");
     }
 
 

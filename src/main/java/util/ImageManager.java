@@ -1,12 +1,17 @@
 // 修改 ImageManager.java 文件
 package util;
 
+import cn.hutool.core.io.FileUtil;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+
+import static util.GUIUtil.createButton;
 
 public class ImageManager {
 
@@ -21,8 +26,8 @@ public class ImageManager {
             return mainPanel;
         }
 
-        /* ---------- 流式缩略图面板 ---------- */
-        JPanel flowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        /* ---------- 网格缩略图面板（每行最多4张） ---------- */
+        JPanel flowPanel = new JPanel(new GridLayout(0, 4, 10, 10));
         List<ThumbnailLabel> labels = new ArrayList<>();
         for (File img : images) {
             ThumbnailLabel lbl = new ThumbnailLabel(img);
@@ -36,48 +41,236 @@ public class ImageManager {
         JLabel previewLabel = new JLabel("", SwingConstants.CENTER);
         previewDialog.add(new JScrollPane(previewLabel));
 
-        // 添加关闭按钮到预览窗口
-//        JPanel previewButtonPanel = new JPanel();
-//        JButton closePreviewButton = new JButton("关闭");
-//        closePreviewButton.addActionListener(e -> previewDialog.setVisible(false));
-//        previewButtonPanel.add(closePreviewButton);
-//        previewDialog.add(previewButtonPanel, BorderLayout.SOUTH);
-
-        /* ---------- 全局键盘监听 ---------- */
-        KeyboardFocusManager.getCurrentKeyboardFocusManager()
-                .addKeyEventDispatcher(e -> {
-                    if (e.getID() == KeyEvent.KEY_PRESSED && e.getKeyCode() == KeyEvent.VK_SPACE) {
-                        List<ThumbnailLabel> sel = getSelected(labels);
-                        if (sel.size() != 1) return false; // 仅唯一选中时响应
-
-                        if (!previewDialog.isVisible()) {
-                            showPreview(sel.getFirst().imgFile, previewLabel, previewDialog);
-                        } else {
-                            previewDialog.setVisible(false);
-                        }
-                        return true; // 消费空格
-                    }
-                    return false;
-                });
+        // 将键盘监听器封装为方法，方便刷新时重新注册
+        registerKeyListener(labels, previewLabel, previewDialog);
 
         mainPanel.add(new JScrollPane(flowPanel), BorderLayout.CENTER);
 
         // 添加操作按钮
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton refreshButton = new JButton("刷新");
-        refreshButton.addActionListener(_ -> {
-            mainPanel.removeAll();
-            JPanel newPanel = createImagePanel(folder);
-            mainPanel.add(newPanel, BorderLayout.CENTER);
-            mainPanel.revalidate();
-            mainPanel.repaint();
-        });
+        JPanel buttonPanel = getButtonPanel(mainPanel, folder);
 
-        buttonPanel.add(refreshButton);
         mainPanel.add(buttonPanel, BorderLayout.NORTH);
-
         return mainPanel;
     }
+
+    private static void registerKeyListener(List<ThumbnailLabel> labels,
+                                            JLabel previewLabel, JDialog previewDialog) {
+        KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                .addKeyEventDispatcher(e -> {
+                    if (e.getID() == KeyEvent.KEY_PRESSED) {
+                        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+                            List<ThumbnailLabel> sel = getSelected(labels);
+                            if (sel.size() != 1) return false;
+
+                            if (!previewDialog.isVisible()) {
+                                showPreview(sel.getFirst().imgFile, previewLabel, previewDialog);
+                            } else {
+                                previewDialog.setVisible(false);
+                            }
+                            return true;
+                        }
+                        // 添加 Delete 键监听
+                        else if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+                            // 获取当前选中的组件
+                            Component focusOwner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+                            if (focusOwner != null) {
+                                // 查找包含图片的主面板
+                                JPanel mainPanel = findMainPanel(focusOwner);
+                                if (mainPanel != null) {
+                                    // 获取文件夹路径
+                                    File folder = findFolderFromPanel();
+                                    deleteImage(mainPanel, folder);
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    return false;
+                });
+    }
+
+    private static JPanel findMainPanel(Component component) {
+        while (component != null) {
+            if (component instanceof JPanel && ((JPanel) component).getLayout() instanceof BorderLayout) {
+                // 检查是否包含滚动面板（图片区域）
+                for (Component child : ((JPanel) component).getComponents()) {
+                    if (child instanceof JScrollPane) {
+                        return (JPanel) component;
+                    }
+                }
+            }
+            component = component.getParent();
+        }
+        return null;
+    }
+
+    // 添加辅助方法从面板获取文件夹路径
+    private static File findFolderFromPanel() {
+        // 这里需要根据实际业务逻辑获取文件夹路径
+        // 可以通过 UserManager 获取当前用户的图片目录
+        String username = UserManager.getOnlineUser().getUsername();
+        String basePath = Config.getStr("userDataDir") + "/" + username + "/images";
+        return new File(basePath);
+    }
+
+
+    private static JPanel getButtonPanel(JPanel mainPanel, File folder) {
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        // 可配置的按钮列表
+        JButton[] buttons = {
+                createButton("添加图片", _ -> addImage(mainPanel, folder)),
+                createButton("删除图片", _ -> deleteImage(mainPanel, folder))
+        };
+
+        for (JButton button : buttons) {
+            buttonPanel.add(button);
+        }
+        return buttonPanel;
+    }
+
+    private static void refresh(JPanel panel, File folder) {
+        panel.removeAll();
+        JPanel newPanel = createImagePanel(folder);
+        panel.add(newPanel, BorderLayout.CENTER);
+        panel.revalidate();
+        panel.repaint();
+    }
+
+    private static void addImage(JPanel mainPanel, File folder) {
+        System.out.println("添加图片");
+        GUIUtil.showFileSelectionDialog(null, "选择一张图片（尽量是方形的）", filePath -> {
+            UserManager.addImage(UserManager.getOnlineUser().getUsername(), filePath);
+            JOptionPane.showMessageDialog(null, "添加成功！");
+        });
+        refresh(mainPanel, folder);
+    }
+
+    private static void deleteImage(JPanel mainPanel, File folder) {
+        System.out.println("删除图片");
+
+        // 正确获取包含缩略图的面板
+        JPanel thumbnailPanel = findThumbnailPanel(mainPanel);
+
+        if (thumbnailPanel == null) {
+            JOptionPane.showMessageDialog(mainPanel, "无法找到图片面板！", "错误", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // 获取所有缩略图组件
+        Component[] components = thumbnailPanel.getComponents();
+        List<ThumbnailLabel> thumbnailLabels = new ArrayList<>();
+
+        for (Component component : components) {
+            if (component instanceof ThumbnailLabel) {
+                thumbnailLabels.add((ThumbnailLabel) component);
+            }
+        }
+
+        // 获取选中的图片
+        List<ThumbnailLabel> selectedLabels = getSelected(thumbnailLabels);
+
+        if (selectedLabels.isEmpty()) {
+            JOptionPane.showMessageDialog(mainPanel, "请先选择要删除的图片！", "提示", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int result = JOptionPane.showConfirmDialog(
+                mainPanel,
+                "确定要删除选中的 " + selectedLabels.size() + " 张图片吗？",
+                "确认删除",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (result == JOptionPane.YES_OPTION) {
+            try {
+                // 删除选中的图片文件
+                for (ThumbnailLabel label : selectedLabels) {
+                    File imageFile = label.imgFile;
+                    if (imageFile.exists()) {
+                        boolean deleteStatus = imageFile.delete();
+                        if (!deleteStatus) {
+                            throw new RuntimeException("删除文件失败！");
+                        }
+                    }
+                }
+
+                // 重新序列化剩余图片名称
+                sequenceImages(folder);
+
+                // 刷新界面
+                refresh(mainPanel, folder);
+
+                JOptionPane.showMessageDialog(mainPanel, "删除成功！", "提示", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(mainPanel, "删除图片时发生错误：" + ex.getMessage(), "错误", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
+        }
+        reFormat();
+    }
+
+    private static JPanel findThumbnailPanel(JPanel mainPanel) {
+        // 遍历主面板的组件
+        for (Component component : mainPanel.getComponents()) {
+            if (component instanceof JScrollPane scrollPane) {
+                // 获取视口中的组件
+                Component viewComponent = scrollPane.getViewport().getView();
+                if (viewComponent instanceof JPanel) {
+                    return (JPanel) viewComponent;
+                }
+            }
+        }
+        return null;
+    }
+
+
+    private static void sequenceImages(File folder) {
+        List<File> imageFiles = listImages(folder);
+
+        // 按名称排序，确保按顺序重命名
+        imageFiles.sort((f1, f2) -> {
+            String name1 = f1.getName();
+            String name2 = f2.getName();
+            return name1.compareTo(name2);
+        });
+
+        // 获取支持的图片类型
+        HashSet<String> imageTypeSupport = Config.getStringSet("imageTypeSupport");
+
+        // 重新命名文件
+        for (int i = 0; i < imageFiles.size(); i++) {
+            File oldFile = imageFiles.get(i);
+            String extension = getFileExtension(oldFile);
+
+            // 如果无法获取扩展名或不支持的格式，跳过
+            if (extension == null || !imageTypeSupport.contains(extension.toUpperCase())) {
+                continue;
+            }
+
+            File newFile = new File(folder, (i + 1) + "." + extension);
+
+            // 如果文件名已经正确，跳过
+            if (oldFile.getAbsolutePath().equals(newFile.getAbsolutePath())) {
+                continue;
+            }
+
+            // 重命名文件
+            boolean renameStatus = oldFile.renameTo(newFile);
+            if (!renameStatus) {
+                System.out.println("重命名失败：" + oldFile.getAbsolutePath());
+            }
+        }
+    }
+
+    private static String getFileExtension(File file) {
+        String name = file.getName();
+        int lastDotIndex = name.lastIndexOf('.');
+        if (lastDotIndex > 0) {
+            return name.substring(lastDotIndex + 1);
+        }
+        return null;
+    }
+
 
     /* ---------------------------- 工具方法 ---------------------------- */
 
@@ -118,9 +311,11 @@ public class ImageManager {
 
         Image scaled = img.getScaledInstance(w, h, Image.SCALE_SMOOTH);
         label.setIcon(new ImageIcon(scaled));
-        dialog.setTitle("预览 - " + imgFile.getName());
+        dialog.setTitle("预览 - " + imgFile.getName() + "（按下空格关闭）");
         dialog.setSize(w + 20, h + 40);
         dialog.setLocationRelativeTo(null);
+
+        dialog.setModal(true);
         dialog.setVisible(true);
     }
 
@@ -210,6 +405,32 @@ public class ImageManager {
             setBorder(selected
                     ? BorderFactory.createLineBorder(Color.RED, 3)
                     : BorderFactory.createEmptyBorder());
+        }
+    }
+
+    private static void reFormat() {
+        String basePath = Config.getStr("userDataDir") + "/" + UserManager.getOnlineUser().getUsername() + "/images";
+        File baseDir = new File(basePath);
+        if (!baseDir.exists()) {
+            return;
+        }
+
+        File[] files = baseDir.listFiles();
+        if (files == null) {
+            return;
+        }
+        int count = 0;
+        for (File file : files) {
+            String fileExtension = getFileExtension(file);
+            if (fileExtension == null || !Config.getStringSet("imageTypeSupport").contains(fileExtension)) {
+                boolean deleteStatus = file.delete();
+                if (!deleteStatus) {
+                    throw new RuntimeException("文件删除失败");
+                }
+                continue;
+            }
+            count++;
+            FileUtil.rename(file, count + "." + fileExtension, false);
         }
     }
 }

@@ -1,12 +1,13 @@
 package util;
 
-import info.User;
+import entity.User;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.io.File;
 import java.util.HashSet;
 
@@ -54,12 +55,10 @@ public class GUIUtil {
     }
 
     private static Image Inner(String username, int size) {
-        String filename = "userData/" + username + "/avatar/0.png";
+        String filename = Config.getStr("userDataDir") + "/" + username + "/avatar/0.png";
         File avatarFile = new File(filename);
-        System.out.println(filename);
         if (!avatarFile.exists()) {
-            System.out.println(1);
-            filename = "src/main/java/resource/default_avatar.png";
+            filename = Config.getStr("defaultAvatar");
         }
         ImageIcon originalIcon = new ImageIcon(filename);
         return originalIcon.getImage().getScaledInstance(size, size, Image.SCALE_SMOOTH);
@@ -103,5 +102,11 @@ public class GUIUtil {
                 JOptionPane.showMessageDialog(parent, "文件不存在！", "错误", JOptionPane.ERROR_MESSAGE);
             }
         }
+    }
+
+    public static JButton createButton(String text, ActionListener listener) {
+        JButton button = new JButton(text);
+        button.addActionListener(listener);
+        return button;
     }
 }

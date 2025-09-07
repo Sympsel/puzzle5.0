@@ -4,7 +4,7 @@ import cn.hutool.core.date.DateUtil;
 import entity.MainJFrame;
 import lombok.Setter;
 import util.*;
-import info.Record;
+import entity.Record;
 
 import javax.swing.*;
 import java.awt.*;

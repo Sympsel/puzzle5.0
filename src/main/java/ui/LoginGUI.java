@@ -1,7 +1,7 @@
 package ui;
 
 import entity.MainJFrame;
-import info.User;
+import entity.User;
 import util.Config;
 import util.FileDeal;
 import util.UserManager;

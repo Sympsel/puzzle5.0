@@ -1,4 +1,4 @@
-package info;
+package entity;
 
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;

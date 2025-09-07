@@ -2,7 +2,7 @@ package ui;
 
 import cn.hutool.core.util.StrUtil;
 import entity.MainJFrame;
-import info.User;
+import entity.User;
 import util.Config;
 import util.UserManager;
 import util.CodeGenerator;
