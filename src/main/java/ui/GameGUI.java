@@ -25,14 +25,6 @@ public class GameGUI extends MainJFrame {
     private JLabel timeLabel;
     private JPanel infoPanel;
     /**
-     * 整图的宽度，不是界面的宽度
-     */
-    private final int width;
-    /**
-     * 整图的高度，不是界面的宽度
-     */
-    private final int height;
-    /**
      *
      * 当前图片
      */
@@ -46,8 +38,9 @@ public class GameGUI extends MainJFrame {
 
         this.rows = Config.getInt("rows");
         this.cols = Config.getInt("cols");
-        this.width = Config.getInt("widthWhole");
-        this.height = Config.getInt("heightWhole");
+
+        int width = Config.getInt("widthWhole");
+        int height = Config.getInt("heightWhole");
 
         String runPath = Config.getStr("runPath");
 

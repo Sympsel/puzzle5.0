@@ -454,11 +454,11 @@ public class UserInfoGUI extends JDialog {
         return panel;
     }
 
-    private JButton createConfigButton(JTextField widthField, String widthWhole) {
+    private JButton createConfigButton(JTextField textField, String widthWhole) {
         JButton widthButton = new JButton("修改");
         widthButton.addActionListener(_ -> {
             try {
-                int value = Integer.parseInt(widthField.getText());
+                int value = Integer.parseInt(textField.getText());
                 if (value > 0) {
                     Config.set(widthWhole, value);
                     JOptionPane.showMessageDialog(this, "设置已保存！");

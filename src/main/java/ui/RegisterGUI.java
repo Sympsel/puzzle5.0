@@ -81,15 +81,12 @@ public class RegisterGUI extends MainJFrame {
         JLabel label = createLabel("拼图游戏 - 注册", 150, 50);
         panel.add(label);
         add(panel, BorderLayout.NORTH);
-        // todo 删除测试颜色
         panel.setBackground(Color.cyan);
     }
 
     private void setButtons() {
         JPanel panel = new JPanel();
-        JButton finishButton = createButton("完成", 100, 30, true, _ -> {
-            registerVerify();
-        });
+        JButton finishButton = createButton("完成", 100, 30, true, _ -> registerVerify());
         JButton backButton = createButton("返回", 100, 30, true,  _ -> {
             LoginGUI loginGUI = new LoginGUI();
             loginGUI.setTextContent("", "");
@@ -99,7 +96,7 @@ public class RegisterGUI extends MainJFrame {
         addAll(panel, finishButton, backButton);
         panel.setSize(400, 100);
         panel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 20));
-        // todo 去除调试颜色
+
         panel.setBackground(Color.green);
         add(panel, BorderLayout.SOUTH);
     }
