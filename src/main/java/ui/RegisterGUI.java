@@ -17,8 +17,8 @@ import java.awt.event.KeyEvent;
  */
 public class RegisterGUI extends MainJFrame {
     private JTextField usernameTextField;
-    private JTextField passwordTextField;
-    private JTextField confirmPasswordTextField;
+    private JPasswordField passwordTextField;
+    private JPasswordField confirmPasswordTextField;
     private JTextField codeTextField;
     private JLabel codeDisplayLabel; // 新增：验证码显示标签
 
@@ -53,8 +53,8 @@ public class RegisterGUI extends MainJFrame {
 
     private void initTextField() {
         this.usernameTextField = new JTextField(20);
-        this.passwordTextField = new JTextField(20);
-        this.confirmPasswordTextField = new JTextField(20);
+        this.passwordTextField = new JPasswordField(20);
+        this.confirmPasswordTextField = new JPasswordField(20);
         this.codeTextField = new JTextField(20);
 
         codeTextField.addKeyListener(new KeyAdapter() {
@@ -142,8 +142,8 @@ public class RegisterGUI extends MainJFrame {
 
     private void registerVerify() {
         String usernameInput = usernameTextField.getText().toLowerCase();
-        String passwordInput = passwordTextField.getText();
-        String confirmPasswordInput = confirmPasswordTextField.getText();
+        String passwordInput = new String(passwordTextField.getPassword());
+        String confirmPasswordInput = new String(confirmPasswordTextField.getPassword());
         String codeInput = codeTextField.getText().toLowerCase();
 
         String regex = "^[a-zA-Z0-9.]+$";

@@ -17,7 +17,7 @@ import java.io.File;
  */
 public class LoginGUI extends MainJFrame {
     private JTextField usernameTextField;
-    private JTextField passwordTextField;
+    private JPasswordField passwordTextField;
 
     private User lastLoginUser;
 
@@ -57,7 +57,7 @@ public class LoginGUI extends MainJFrame {
 
     private void initTextField() {
         this.usernameTextField = new JTextField(20);
-        this.passwordTextField = new JTextField(20);
+        this.passwordTextField = new JPasswordField(20);
 
         passwordTextField.addKeyListener(new KeyAdapter() {
             @Override
@@ -156,7 +156,7 @@ public class LoginGUI extends MainJFrame {
 
     private void loginVerify() {
         String username = usernameTextField.getText().toLowerCase();
-        String password = passwordTextField.getText();
+        String password = new String(passwordTextField.getPassword());
         UserManager.loadUserFromFile();
         if (UserManager.userExists(username)) {
             User user = UserManager.getUser(username);
