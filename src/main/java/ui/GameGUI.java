@@ -50,7 +50,6 @@ public class GameGUI extends MainJFrame {
         this.step = 0;
         this.time = 0;
 
-        // todo 从在线用户加载图片
         this.dirPath = runPath + "/0";
 
         setSize(400, 400);

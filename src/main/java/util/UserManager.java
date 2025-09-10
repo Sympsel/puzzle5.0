@@ -19,7 +19,6 @@ import java.util.TreeSet;
  * userData/username/username.json 用户的储存信息
  * userDate/username/images 存放用户图片
  */
-// todo 管理用户图片
 @SuppressWarnings("unused")
 public class UserManager {
     @Getter

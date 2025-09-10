@@ -21,7 +21,7 @@ public class ImageManager {
 
         List<File> images = listImages(folder);
         if (images.isEmpty()) {
-            JLabel emptyLabel = new JLabel("目录下无图片！", SwingConstants.CENTER);
+            JLabel emptyLabel = new JLabel("该用户未添加图片！", SwingConstants.CENTER);
             mainPanel.add(emptyLabel, BorderLayout.CENTER);
             return mainPanel;
         }
@@ -145,8 +145,8 @@ public class ImageManager {
         refresh(mainPanel, folder);
     }
 
+    @SuppressWarnings("all")
     private static void deleteImage(JPanel mainPanel, File folder) {
-        System.out.println("删除图片");
 
         // 正确获取包含缩略图的面板
         JPanel thumbnailPanel = findThumbnailPanel(mainPanel);
@@ -177,7 +177,7 @@ public class ImageManager {
         int result = JOptionPane.showConfirmDialog(
                 mainPanel,
                 "确定要删除选中的 " + selectedLabels.size() + " 张图片吗？",
-                "确认删除",
+                "确认",
                 JOptionPane.YES_NO_OPTION
         );
 

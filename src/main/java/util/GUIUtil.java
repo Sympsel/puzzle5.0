@@ -8,6 +8,8 @@ import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.HashSet;
 
@@ -109,4 +111,99 @@ public class GUIUtil {
         button.addActionListener(listener);
         return button;
     }
+
+    // 创建样式化标签
+    public static JLabel createStyledLabel(String text, int fontSize, Color color) {
+        JLabel label = new JLabel(text, SwingConstants.CENTER);
+        label.setFont(new Font("微软雅黑", Font.BOLD, fontSize));
+        label.setForeground(color);
+        return label;
+    }
+
+    // 创建样式化按钮
+    public static JButton createStyledButton(String text, Color bgColor, int width, int height) {
+        JButton button = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                // 绘制圆角矩形背景
+                g2.setColor(bgColor);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
+
+                // 绘制文字
+                g2.setColor(Color.WHITE);
+                g2.setFont(new Font("微软雅黑", Font.BOLD, 14));
+                FontMetrics fm = g2.getFontMetrics();
+                int x = (getWidth() - fm.stringWidth(getText())) / 2;
+                int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+                g2.drawString(getText(), x, y);
+
+                g2.dispose();
+            }
+        };
+
+        button.setPreferredSize(new Dimension(width, height));
+        button.setBorder(BorderFactory.createEmptyBorder());
+        button.setContentAreaFilled(false);
+        button.setFocusPainted(false);
+
+        // 添加鼠标悬停效果
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            }
+        });
+
+        return button;
+    }
+
+    // 创建样式化文本框
+    public static JTextField createStyledTextField(int columns, Color fieldBorder, Color fieldBackground) {
+        JTextField field = getStyledTextField(columns, fieldBorder);
+
+        field.setBackground(fieldBackground);
+        field.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        field.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        return field;
+    }
+
+    // 创建样式化密码框
+    public static JPasswordField createStyledPasswordField(int columns, Color fieldBorder, Color fieldBackground) {
+        JPasswordField field = getStyledPasswordField(columns, fieldBorder);
+
+        field.setBackground(fieldBackground);
+        field.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        field.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        return field;
+    }
+
+    private static JPasswordField getStyledPasswordField(int columns, Color fieldBorder) {
+        return new JPasswordField(columns) {
+            @Override
+            protected void paintBorder(Graphics g) {
+                GraphInner(g, fieldBorder, getWidth() - 1, getHeight() - 1);
+            }
+        };
+    }
+
+    private static JTextField getStyledTextField(int columns, Color fieldBorder) {
+        return new JTextField(columns) {
+            @Override
+            protected void paintBorder(Graphics g) {
+                GraphInner(g, fieldBorder, getWidth() - 1, getHeight() - 1);
+            }
+        };
+     }
+
+    private static void GraphInner(Graphics g, Color fieldBorder, int width, int height) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(fieldBorder);
+        g2.drawRoundRect(0, 0, width, height, 8, 8);
+        g2.dispose();
+    }
+
 }
