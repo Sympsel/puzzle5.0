@@ -273,7 +273,6 @@ public class GameGUI extends MainJFrame {
 
     private void initImage() {
         imageView = new ImageView(dirPath, rows, cols);
-//        imageView.setBackground(Color.GREEN); // 调试用背景
         imageView.setData(new int[rows][cols]);
         disruptImage();
     }

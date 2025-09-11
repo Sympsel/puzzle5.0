@@ -24,7 +24,7 @@ public class GUIUtil {
      * @return 文件选择结果
      */
     public static JFileChooser setAndGetFileChooser(String title, HashSet<String> typeSupport) {
-        Object obj = JsonRW.get(JsonRW.configFile, "lastUsedDirectory");
+        Object obj = JsonRW.get(JsonRW.historyFile, "lastUsedDirectory");
         if (obj == null) {
             JsonRW.set(JsonRW.historyFile, "lastUsedDirectory", ".");
         } else {
