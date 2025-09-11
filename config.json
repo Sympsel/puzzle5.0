@@ -13,5 +13,6 @@
     "userDataDir": "userData",
     "randomCount": 1000,
     "runPath": "run",
-    "lastLoginUsername": "sympsel"
+    "wholeImageBorderSize": 3,
+    "subImageBorderSize": 3
 }

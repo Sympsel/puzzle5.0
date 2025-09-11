@@ -3,7 +3,7 @@ package ui;
 import cn.hutool.core.util.StrUtil;
 import entity.MainJFrame;
 import entity.User;
-import util.Config;
+import util.JsonRW;
 import util.GUIUtil;
 import util.UserManager;
 import util.CodeGenerator;
@@ -254,7 +254,7 @@ public class RegisterGUI extends MainJFrame {
         User user = new User(usernameInput, passwordInput, null, null, null);
         UserManager.saveUserToFile(user);
 
-        Config.saveLastUser(usernameInput);
+        JsonRW.saveLastUser(usernameInput);
 
         JOptionPane.showMessageDialog(this, "注册成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
 

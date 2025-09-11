@@ -1,5 +1,5 @@
 
-// 在 util 包中创建 Config.java
+// 在 util 包中创建 JsonRW.java
 package util;
 
 import cn.hutool.core.io.FileUtil;
@@ -9,15 +9,16 @@ import java.io.File;
 import java.util.*;
 
 @SuppressWarnings("all")
-public class Config {
-    private static final File configFile = new File("config.json");
+public class JsonRW {
+    public static final File configFile = new File("config.json");
+    public static final File historyFile = new File("history.json");
 
-    private Config() {
-        throw new AssertionError("不可实例化的对象：Config");
+    private JsonRW() {
+        throw new AssertionError("不可实例化的对象：JsonRW");
     }
 
     public static void saveLastUser(String username) {
-        set("lastLoginUsername", username);
+        set(historyFile, "lastLoginUsername", username);
     }
 
     public static String getLastUser() {
@@ -33,10 +34,10 @@ public class Config {
         return null;
     }
 
-    public static Object get(String key) {
+    public static Object get(File jsonFile, String key) {
         try {
             if (isConfigExist()) {
-                String content = FileUtil.readUtf8String(configFile);
+                String content = FileUtil.readUtf8String(jsonFile);
                 Map<String, Object> config = JSONUtil.toBean(content, Map.class);
                 return config.get(key);
             }
@@ -46,31 +47,31 @@ public class Config {
         return null;
     }
 
-    public static String getStr(String key) {
-        Object o = get(key);
+    public static String getStr(File jsonFile, String key) {
+        Object o = get(jsonFile, key);
         if (o == null) {
             throw new RuntimeException("键" + key + "不存在");
         }
         return (String) o;
     }
 
-    public static int getInt(String key) {
-        Object o = get(key);
+    public static int getInt(File jsonFile, String key) {
+        Object o = get(jsonFile, key);
         if (o == null) {
             throw new RuntimeException("键" + key + "不存在");
         }
         return (int) o;
     }
 
-    public static void set(String key, Object value) {
-        Map<String, Object> config = new HashMap<>();
+    public static void set(File jsonFile, String key, Object value) {
+        Map<String, Object> jsonObject = new HashMap<>();
 
         // 先读取现有配置
         try {
-            if (FileUtil.exist(configFile)) {
-                String content = FileUtil.readUtf8String(configFile);
+            if (FileUtil.exist(jsonFile)) {
+                String content = FileUtil.readUtf8String(jsonFile);
                 if (content != null && !content.isEmpty()) {
-                    config = JSONUtil.toBean(content, Map.class);
+                    jsonObject = JSONUtil.toBean(content, Map.class);
                 }
             }
         } catch (Exception e) {
@@ -78,11 +79,11 @@ public class Config {
         }
 
         // 更新指定键值
-        config.put(key, value);
+        jsonObject.put(key, value);
 
         // 保存完整配置
         try {
-            FileUtil.writeUtf8String(JSONUtil.formatJsonStr(JSONUtil.toJsonStr(config)), configFile);
+            FileUtil.writeUtf8String(JSONUtil.formatJsonStr(JSONUtil.toJsonStr(jsonObject)), jsonFile);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -92,15 +93,15 @@ public class Config {
      * 从配置文件中移除指定的键值对
      * @param key 要移除的键
      */
-    public static void remove(String key) {
-        Map<String, Object> config = new HashMap<>();
+    public static void remove(File jsonFile, String key) {
+        Map<String, Object> jsonObject = new HashMap<>();
 
         // 先读取现有配置
         try {
-            if (FileUtil.exist(configFile)) {
-                String content = FileUtil.readUtf8String(configFile);
+            if (FileUtil.exist(jsonFile)) {
+                String content = FileUtil.readUtf8String(jsonFile);
                 if (content != null && !content.isEmpty()) {
-                    config = JSONUtil.toBean(content, Map.class);
+                    jsonObject = JSONUtil.toBean(content, Map.class);
                 }
             }
         } catch (Exception e) {
@@ -109,22 +110,22 @@ public class Config {
         }
 
         // 移除指定键
-        if (config.containsKey(key)) {
-            config.remove(key);
+        if (jsonObject.containsKey(key)) {
+            jsonObject.remove(key);
 
             // 保存更新后的配置
             try {
-                FileUtil.writeUtf8String(JSONUtil.formatJsonStr(JSONUtil.toJsonStr(config)), configFile);
+                FileUtil.writeUtf8String(JSONUtil.formatJsonStr(JSONUtil.toJsonStr(jsonObject)), jsonFile);
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     }
 
-    public static List<String> getStringList(String key) {
+    public static List<String> getStringList(File jsonFile, String key) {
         try {
-            if (FileUtil.exist(configFile)) {
-                String content = FileUtil.readUtf8String(configFile);
+            if (FileUtil.exist(jsonFile)) {
+                String content = FileUtil.readUtf8String(jsonFile);
                 Map<String, Object> config = JSONUtil.toBean(content, Map.class);
                 Object value = config.get(key);
                 if (value != null) {
@@ -137,13 +138,13 @@ public class Config {
         return new ArrayList<>();
     }
 
-    public static HashSet<String> getStringSet(String key) {
-        List<String> stringList = getStringList(key);
+    public static HashSet<String> getStringSet(File jsonFile, String key) {
+        List<String> stringList = getStringList(jsonFile, key);
         return new HashSet<>(stringList);
     }
     
-    public static boolean isContains(String key) {
-        return get(key) != null;
+    public static boolean isContains(File jsonFile, String key) {
+        return get(jsonFile, key) != null;
     }
     
     private static boolean isConfigExist() {

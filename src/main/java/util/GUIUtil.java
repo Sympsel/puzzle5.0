@@ -14,7 +14,7 @@ import java.io.File;
 import java.util.HashSet;
 
 public class GUIUtil {
-    public static final HashSet<String> typeSupport = Config.getStringSet("imageTypeSupport");
+    public static final HashSet<String> typeSupport = JsonRW.getStringSet(JsonRW.configFile, "imageTypeSupport");
 
     /**
      * 设置文件选择器
@@ -57,10 +57,10 @@ public class GUIUtil {
     }
 
     private static Image Inner(String username, int size) {
-        String filename = Config.getStr("userDataDir") + "/" + username + "/avatar/0.png";
+        String filename = JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + username + "/avatar/0.png";
         File avatarFile = new File(filename);
         if (!avatarFile.exists()) {
-            filename = Config.getStr("defaultAvatar");
+            filename = JsonRW.getStr(JsonRW.configFile, "defaultAvatar");
         }
         ImageIcon originalIcon = new ImageIcon(filename);
         return originalIcon.getImage().getScaledInstance(size, size, Image.SCALE_SMOOTH);

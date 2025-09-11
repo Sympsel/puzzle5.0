@@ -2,7 +2,7 @@ package ui;
 
 import entity.MainJFrame;
 import entity.User;
-import util.Config;
+import util.JsonRW;
 import util.FileDeal;
 import util.GUIUtil;
 import util.UserManager;
@@ -41,7 +41,7 @@ public class LoginGUI extends MainJFrame {
 
         initTextField();
 
-        String lastUserStr = (String) Config.get("lastLoginUsername");
+        String lastUserStr = (String) JsonRW.get(JsonRW.historyFile, "lastLoginUsername");
         if (lastUserStr != null && !lastUserStr.isEmpty()) {
             UserManager.loadUserFromFile();
             lastLoginUser = UserManager.getUser(lastUserStr);
@@ -108,7 +108,6 @@ public class LoginGUI extends MainJFrame {
 
         // 显示上次登录账号的头像
         if (lastLoginUser != null) {
-            System.out.println("lastLoginUser: " + lastLoginUser.getUsername());
 
             // 创建头像面板
             JPanel avatarPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -239,7 +238,7 @@ public class LoginGUI extends MainJFrame {
      */
     private ImageIcon loadUserAvatar(String username) {
         try {
-            String avatarPath = Config.getStr("userDataDir") + "/" + username + "/avatar/0.png";
+            String avatarPath = JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + username + "/avatar/0.png";
             File avatarFile = new File(avatarPath);
 
             if (avatarFile.exists()) {
@@ -249,7 +248,7 @@ public class LoginGUI extends MainJFrame {
             }
 
             // 尝试加载默认头像
-            String defaultAvatarPath = Config.getStr("defaultAvatar");
+            String defaultAvatarPath = JsonRW.getStr(JsonRW.configFile, "defaultAvatar");
             if (!defaultAvatarPath.isEmpty()) {
                 File defaultAvatarFile = new File(defaultAvatarPath);
                 if (defaultAvatarFile.exists()) {
@@ -311,10 +310,10 @@ public class LoginGUI extends MainJFrame {
             }
             if (user.getPassword().equals(password)) {
                 UserManager.setOnlineUser(user);
-                Config.saveLastUser(username);
+                JsonRW.saveLastUser(username);
 
                 // 清空上次运行目录
-                FileDeal.deleteDirectory(new File(Config.getStr("runPath")));
+                FileDeal.deleteDirectory(new File(JsonRW.getStr(JsonRW.configFile, "runPath")));
                 new GameGUI();
                 dispose();
             } else {

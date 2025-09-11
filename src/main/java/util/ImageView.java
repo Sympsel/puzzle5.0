@@ -52,8 +52,8 @@ public class ImageView extends JPanel {
         }
 
         if (useDefaultImage) {
-            String defaultRunPlace = Config.getStr("runPath") + "/0";
-            ImageHandle.splitImage(Config.getStr("defaultImage"), defaultRunPlace, rows, cols, Config.getInt("widthWhole"), Config.getInt("heightWhole"));
+            String defaultRunPlace = JsonRW.getStr(JsonRW.configFile, "runPath") + "/0";
+            ImageHandle.splitImage(JsonRW.getStr(JsonRW.configFile, "defaultImage"), defaultRunPlace, rows, cols, JsonRW.getInt(JsonRW.configFile, "widthWhole"), JsonRW.getInt(JsonRW.configFile, "heightWhole"));
             dir = new File(defaultRunPlace);
         }
 
@@ -119,6 +119,10 @@ public class ImageView extends JPanel {
 
     public void loadOrUpdateImageResources(Graphics g, Image image, int x, int y, int width, int height) {
         g.drawImage(image, x, y, width, height, null);
+        Graphics2D g2d = (Graphics2D) g;
+        g2d.setStroke(new BasicStroke(JsonRW.getInt(JsonRW.configFile, "wholeImageBorderSize")));   // 设置边框粗细
+        g2d.setColor(Color.GRAY); // 设置边框颜色
+        g2d.drawRect(x, y, width, height);
     }
 
     public void drawCroppedImages(Graphics g) {
@@ -133,23 +137,27 @@ public class ImageView extends JPanel {
         int smallImageWidth = image.getWidth(null) / cols;
         int smallImageHeight = image.getHeight(null) / rows;
 
+        // 转换为 Graphics2D 以设置笔画属性
+        Graphics2D g2d = (Graphics2D) g;
+        g2d.setStroke(new BasicStroke(JsonRW.getInt(JsonRW.configFile, "subImageBorderSize"))); // 设置边框粗细
+        g2d.setColor(Color.GRAY); // 设置边框颜色
+
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 int x = j * smallImageWidth;
                 int y = i * smallImageHeight;
 
-                // 根据data中的值确定绘制哪个子图像
                 int dataIndex = data[i][j];
                 if (dataIndex > 0) {
-                    // 计算对应子图像在原图中的位置
                     int srcRow = (dataIndex - 1) / cols;
                     int srcCol = (dataIndex - 1) % cols;
                     int srcX = srcCol * smallImageWidth;
                     int srcY = srcRow * smallImageHeight;
-                    // 从原图中获取子图像
                     Image subImage = getSubimage(image, srcX, srcY, smallImageWidth, smallImageHeight);
-                    // 在目标位置绘制子图像
                     loadOrUpdateImageResources(g, subImage, x, y, smallImageWidth, smallImageHeight);
+
+                    // 绘制边框
+                    g2d.drawRect(x, y, smallImageWidth, smallImageHeight);
                 }
             }
         }

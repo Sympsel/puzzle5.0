@@ -34,17 +34,16 @@ public class GameGUI extends MainJFrame {
     public GameGUI() {
         super();
         String onlineUsername = UserManager.getOnlineUser().getUsername();
-        System.out.println("当前用户：" + onlineUsername);
 
-        this.rows = Config.getInt("rows");
-        this.cols = Config.getInt("cols");
+        this.rows = JsonRW.getInt(JsonRW.configFile, "rows");
+        this.cols = JsonRW.getInt(JsonRW.configFile, "cols");
 
-        int width = Config.getInt("widthWhole");
-        int height = Config.getInt("heightWhole");
+        int width = JsonRW.getInt(JsonRW.configFile, "widthWhole");
+        int height = JsonRW.getInt(JsonRW.configFile, "heightWhole");
 
-        String runPath = Config.getStr("runPath");
+        String runPath = JsonRW.getStr(JsonRW.configFile, "runPath");
 
-        ImageHandle.splitImages("userData/" + onlineUsername + "/images",
+        ImageHandle.splitImages(JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + onlineUsername + "/images",
                 runPath, rows, cols, width, height);
 
         this.step = 0;
@@ -249,14 +248,14 @@ public class GameGUI extends MainJFrame {
     private void randomImage(int count) {
         Random r = new Random();
         int id = r.nextInt(count) + 1;
-        this.dirPath = Config.getStr("runPath") + "/" + id;
+        this.dirPath = JsonRW.getStr(JsonRW.configFile, "runPath") + "/" + id;
         imageView.loadOrUpdateImageResources(dirPath, rows, cols);
         disruptImage();
         imageView.repaint();
     }
 
     private int getCountOfImages() {
-        String imageDirPath = Config.getStr("userDataDir") + "/" + UserManager.getOnlineUser().getUsername() + "/images";
+        String imageDirPath = JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + UserManager.getOnlineUser().getUsername() + "/images";
         File imageDir = new File(imageDirPath);
         if (!imageDir.exists()) {
             return 0;
@@ -304,7 +303,7 @@ public class GameGUI extends MainJFrame {
     private void disruptImage() {
         recoverImage();
         Random r = new Random();
-        for (int i = 0; i < Config.getInt("randomCount"); i++) {
+        for (int i = 0; i < JsonRW.getInt(JsonRW.configFile, "randomCount"); i++) {
             move(r.nextInt(4) + 37);
         }
         step = 0;

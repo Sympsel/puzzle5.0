@@ -109,7 +109,7 @@ public class ImageManager {
         // 这里需要根据实际业务逻辑获取文件夹路径
         // 可以通过 UserManager 获取当前用户的图片目录
         String username = UserManager.getOnlineUser().getUsername();
-        String basePath = Config.getStr("userDataDir") + "/" + username + "/images";
+        String basePath = JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + username + "/images";
         return new File(basePath);
     }
 
@@ -235,7 +235,7 @@ public class ImageManager {
         });
 
         // 获取支持的图片类型
-        HashSet<String> imageTypeSupport = Config.getStringSet("imageTypeSupport");
+        HashSet<String> imageTypeSupport = JsonRW.getStringSet(JsonRW.configFile, "imageTypeSupport");
 
         // 重新命名文件
         for (int i = 0; i < imageFiles.size(); i++) {
@@ -409,7 +409,7 @@ public class ImageManager {
     }
 
     private static void reFormat() {
-        String basePath = Config.getStr("userDataDir") + "/" + UserManager.getOnlineUser().getUsername() + "/images";
+        String basePath = JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + UserManager.getOnlineUser().getUsername() + "/images";
         File baseDir = new File(basePath);
         if (!baseDir.exists()) {
             return;
@@ -422,7 +422,7 @@ public class ImageManager {
         int count = 0;
         for (File file : files) {
             String fileExtension = getFileExtension(file);
-            if (fileExtension == null || !Config.getStringSet("imageTypeSupport").contains(fileExtension)) {
+            if (fileExtension == null || !JsonRW.getStringSet(JsonRW.configFile, "imageTypeSupport").contains(fileExtension)) {
                 boolean deleteStatus = file.delete();
                 if (!deleteStatus) {
                     throw new RuntimeException("文件删除失败");

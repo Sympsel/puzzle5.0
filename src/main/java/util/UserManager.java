@@ -38,7 +38,7 @@ public class UserManager {
     }
 
     public static void addImage(String username, String imagePath) {
-        String basePath = Config.getStr("userDataDir") + "/" + username.toLowerCase() + "/images";
+        String basePath = JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + username.toLowerCase() + "/images";
         File imageDir = new File(basePath);
 
         if (!imageDir.exists()) {
@@ -62,7 +62,7 @@ public class UserManager {
         File srcImage = new File(imagePath);
         String type = FileUtil.getType(srcImage);
 
-        HashSet<String> imageTypeSupport = Config.getStringSet("imageTypeSupport");
+        HashSet<String> imageTypeSupport = JsonRW.getStringSet(JsonRW.configFile, "imageTypeSupport");
 
         if (type == null || !imageTypeSupport.contains(type)) {
             JOptionPane.showMessageDialog(null, "暂不支持该格式！");
@@ -211,8 +211,8 @@ public class UserManager {
     }
 
     public static void removeRunData() {
-        FileDeal.deleteDirectory(new File(Config.getStr("runPath")));
-        Config.remove("lastLoginUsername");
+        FileDeal.deleteDirectory(new File(JsonRW.getStr(JsonRW.configFile, "runPath")));
+        JsonRW.remove(JsonRW.historyFile, "lastLoginUsername");
         setOnlineUser(null);
     }
 }

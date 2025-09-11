@@ -126,7 +126,7 @@ public class UserInfoGUI extends JDialog {
             User onlineUser = UserManager.getOnlineUser();
             UserManager.removeUser(onlineUser);
             UserManager.removeRunData();
-            File userDataDir = new File(Config.getStr("userDataDir") + "/" + onlineUser.getUsername());
+            File userDataDir = new File(JsonRW.getStr(JsonRW.configFile, "userDataDir") + "/" + onlineUser.getUsername());
             if (userDataDir.exists()) {
                 FileDeal.deleteDirectory(userDataDir);
             }
@@ -304,7 +304,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(new JLabel("图片逆向打乱次数:"), gbc);
 
         gbc.gridx = 1;
-        JTextField disruptStepField = new JTextField(String.valueOf(Config.getInt("randomCount")), 15);
+        JTextField disruptStepField = new JTextField(String.valueOf(JsonRW.getInt(JsonRW.configFile, "randomCount")), 15);
         formPanel.add(disruptStepField, gbc);
 
         gbc.gridx = 2;
@@ -317,7 +317,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(new JLabel("游戏整图宽度:"), gbc);
 
         gbc.gridx = 1;
-        JTextField widthField = new JTextField(String.valueOf(Config.getInt("widthWhole")), 15);
+        JTextField widthField = new JTextField(String.valueOf(JsonRW.getInt(JsonRW.configFile, "widthWhole")), 15);
         formPanel.add(widthField, gbc);
 
         gbc.gridx = 2;
@@ -330,7 +330,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(new JLabel("游戏整图高度:"), gbc);
 
         gbc.gridx = 1;
-        JTextField heightField = new JTextField(String.valueOf(Config.getInt("heightWhole")), 15);
+        JTextField heightField = new JTextField(String.valueOf(JsonRW.getInt(JsonRW.configFile, "heightWhole")), 15);
         formPanel.add(heightField, gbc);
 
         gbc.gridx = 2;
@@ -343,7 +343,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(new JLabel("游戏图片行数:"), gbc);
 
         gbc.gridx = 1;
-        JTextField rowsField = new JTextField(String.valueOf(Config.getInt("rows")), 15);
+        JTextField rowsField = new JTextField(String.valueOf(JsonRW.getInt(JsonRW.configFile, "rows")), 15);
         formPanel.add(rowsField, gbc);
 
         gbc.gridx = 2;
@@ -356,7 +356,7 @@ public class UserInfoGUI extends JDialog {
         formPanel.add(new JLabel("游戏图片列数:"), gbc);
 
         gbc.gridx = 1;
-        JTextField colsField = new JTextField(String.valueOf(Config.getInt("cols")), 15);
+        JTextField colsField = new JTextField(String.valueOf(JsonRW.getInt(JsonRW.configFile, "cols")), 15);
         formPanel.add(colsField, gbc);
 
         gbc.gridx = 2;
@@ -379,7 +379,7 @@ public class UserInfoGUI extends JDialog {
                     allValid = false;
                     errorMsg.append("- 图片逆向打乱次数必须大于0\n");
                 } else {
-                    Config.set("randomCount", disruptStep);
+                    JsonRW.set(JsonRW.configFile, "randomCount", disruptStep);
                 }
             } catch (NumberFormatException ex) {
                 allValid = false;
@@ -392,7 +392,7 @@ public class UserInfoGUI extends JDialog {
                     allValid = false;
                     errorMsg.append("- 游戏整图宽度必须大于0\n");
                 } else {
-                    Config.set("widthWhole", width);
+                    JsonRW.set(JsonRW.configFile, "widthWhole", width);
                 }
             } catch (NumberFormatException ex) {
                 allValid = false;
@@ -405,7 +405,7 @@ public class UserInfoGUI extends JDialog {
                     allValid = false;
                     errorMsg.append("- 游戏整图高度必须大于0\n");
                 } else {
-                    Config.set("heightWhole", height);
+                    JsonRW.set(JsonRW.configFile, "heightWhole", height);
                 }
             } catch (NumberFormatException ex) {
                 allValid = false;
@@ -418,7 +418,7 @@ public class UserInfoGUI extends JDialog {
                     allValid = false;
                     errorMsg.append("- 游戏图片行数必须大于0\n");
                 } else {
-                    Config.set("rows", rows);
+                    JsonRW.set(JsonRW.configFile, "rows", rows);
                 }
             } catch (NumberFormatException ex) {
                 allValid = false;
@@ -431,7 +431,7 @@ public class UserInfoGUI extends JDialog {
                     allValid = false;
                     errorMsg.append("- 游戏图片列数必须大于0\n");
                 } else {
-                    Config.set("cols", cols);
+                    JsonRW.set(JsonRW.configFile, "cols", cols);
                 }
             } catch (NumberFormatException ex) {
                 allValid = false;
@@ -457,7 +457,7 @@ public class UserInfoGUI extends JDialog {
             try {
                 int value = Integer.parseInt(textField.getText());
                 if (value > 0) {
-                    Config.set(widthWhole, value);
+                    JsonRW.set(JsonRW.configFile, widthWhole, value);
                     JOptionPane.showMessageDialog(this, "设置已保存！");
                 } else {
                     JOptionPane.showMessageDialog(this, "请输入大于0的数值！", "错误", JOptionPane.ERROR_MESSAGE);
@@ -488,12 +488,12 @@ public class UserInfoGUI extends JDialog {
 
         JLabel valueLabel = new JLabel("当前值:");
         String text;
-        if (Config.get(configKey) instanceof String) {
-            text = Config.getStr(configKey);
-        } else if (Config.get(configKey) instanceof Integer) {
-            text = String.valueOf(Config.getInt(configKey));
+        if (JsonRW.get(JsonRW.configFile, configKey) instanceof String) {
+            text = JsonRW.getStr(JsonRW.configFile, configKey);
+        } else if (JsonRW.get(JsonRW.configFile, configKey) instanceof Integer) {
+            text = String.valueOf(JsonRW.getInt(JsonRW.configFile, configKey));
         } else {
-            throw new RuntimeException("未知类型: " + Objects.requireNonNull(Config.get(configKey)).getClass().getName());
+            throw new RuntimeException("未知类型: " + Objects.requireNonNull(JsonRW.get(JsonRW.configFile, configKey)).getClass().getName());
         }
         JTextField valueField = new JTextField(text);
         valueField.setEditable(false);
@@ -509,7 +509,7 @@ public class UserInfoGUI extends JDialog {
 
             selectButton.addActionListener(_ ->
                 GUIUtil.showFileSelectionDialog(this, "选择文件", filePath -> {
-                    Config.set(configKey, filePath);
+                    JsonRW.set(JsonRW.configFile, configKey, filePath);
                     valueField.setText(filePath);
                 }));
         } else {
@@ -518,12 +518,12 @@ public class UserInfoGUI extends JDialog {
 
         editButton.addActionListener(_ -> {
             String newValue = JOptionPane.showInputDialog(this,
-                    "请输入新的值:", Config.get(configKey));
+                    "请输入新的值:", JsonRW.get(JsonRW.configFile, configKey));
             if (newValue != null && !newValue.trim().isEmpty()) {
                 if (newValue.matches("\\d+")) {
-                    Config.set(configKey, Integer.parseInt(newValue));
+                    JsonRW.set(JsonRW.configFile, configKey, Integer.parseInt(newValue));
                 } else {
-                    Config.set(configKey, newValue);
+                    JsonRW.set(JsonRW.configFile, configKey, newValue);
                 }
                 valueField.setText(newValue);
             }
