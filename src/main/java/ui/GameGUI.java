@@ -201,6 +201,7 @@ public class GameGUI extends MainJFrame {
         restartItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, 0));
         restartItem.addActionListener(_ -> replay());
 
+        // todo 修复刚进入游戏时，即使没有图片却依然可以使用“随机图片”
         JMenuItem randomItem = new JMenuItem("随机图片");
         randomItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0));
         randomItem.addActionListener(_ -> {

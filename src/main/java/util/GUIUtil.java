@@ -14,6 +14,7 @@ import java.io.File;
 import java.util.HashSet;
 
 public class GUIUtil {
+    private static String lastUsedDirectory = ".";
     public static final HashSet<String> typeSupport = JsonRW.getStringSet(JsonRW.configFile, "imageTypeSupport");
 
     /**
@@ -23,9 +24,16 @@ public class GUIUtil {
      * @return 文件选择结果
      */
     public static JFileChooser setAndGetFileChooser(String title, HashSet<String> typeSupport) {
+        Object obj = JsonRW.get(JsonRW.configFile, "lastUsedDirectory");
+        if (obj == null) {
+            JsonRW.set(JsonRW.historyFile, "lastUsedDirectory", ".");
+        } else {
+            lastUsedDirectory = (String) obj;
+        }
+
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle(title);
-        fileChooser.setCurrentDirectory(new File("."));
+        fileChooser.setCurrentDirectory(new File(lastUsedDirectory));
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 
         if (typeSupport != null) {
@@ -83,7 +91,10 @@ public class GUIUtil {
         browseButton.addActionListener(_ -> {
             JFileChooser fileChooser = GUIUtil.setAndGetFileChooser(title, GUIUtil.typeSupport);
             if (fileChooser.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) {
-                pathField.setText(fileChooser.getSelectedFile().getAbsolutePath());
+                File selectedFile = fileChooser.getSelectedFile();
+                pathField.setText(selectedFile.getAbsolutePath());
+                lastUsedDirectory = selectedFile.getParent();
+                JsonRW.set(JsonRW.historyFile, "lastUsedDirectory", selectedFile.getParent());
             }
         });
 
