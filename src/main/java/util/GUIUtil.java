@@ -132,6 +132,7 @@ public class GUIUtil {
     }
 
     // 创建样式化按钮
+    // 创建样式化按钮
     public static JButton createStyledButton(String text, Color bgColor, int width, int height) {
         JButton button = new JButton(text) {
             @Override
@@ -139,8 +140,11 @@ public class GUIUtil {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-                // 绘制圆角矩形背景
-                g2.setColor(bgColor);
+                // 获取当前按钮状态颜色
+                Color buttonColor = getBackground();
+
+                // 绘制圆角背景
+                g2.setColor(buttonColor);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
 
                 // 绘制文字
@@ -159,12 +163,37 @@ public class GUIUtil {
         button.setBorder(BorderFactory.createEmptyBorder());
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
+        button.setBackground(bgColor); // 初始背景色
 
-        // 添加鼠标悬停效果
+        // 添加鼠标悬停与点击效果
         button.addMouseListener(new MouseAdapter() {
+            private boolean isHovered = false;
+
             @Override
             public void mouseEntered(MouseEvent e) {
+                isHovered = true;
                 button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+                button.setBackground(bgColor.brighter());
+                button.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                isHovered = false;
+                button.setBackground(bgColor);
+                button.repaint();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                button.setBackground(bgColor.darker());
+                button.repaint();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                button.setBackground(isHovered ? bgColor.brighter() : bgColor);
+                button.repaint();
             }
         });
 
