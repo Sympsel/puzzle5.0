@@ -655,7 +655,7 @@ public class UserInfoGUI extends JDialog {
         }
 
         // 使用ImageManager创建图片管理面板
-        JPanel imagePanel = ImageManager.createImagePanel(imagesDir);
+        JPanel imagePanel = ImageManager.createImagePanel(imagesDir, new Color(240, 240, 240));
         panel.add(imagePanel, BorderLayout.CENTER);
 
         return panel;

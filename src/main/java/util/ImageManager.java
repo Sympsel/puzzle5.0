@@ -16,18 +16,25 @@ import static util.GUIUtil.createButton;
 public class ImageManager {
 
 
-    public static JPanel createImagePanel(File folder) {
+    public static JPanel createImagePanel(File folder, Color backgroundColor) {
         JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBackground(backgroundColor);
+        // 添加操作按钮
+        JPanel buttonPanel = getButtonPanel(mainPanel, folder);
+        buttonPanel.setBackground(backgroundColor);
+        mainPanel.add(buttonPanel, BorderLayout.NORTH);
 
         List<File> images = listImages(folder);
         if (images.isEmpty()) {
             JLabel emptyLabel = new JLabel("该用户未添加图片！", SwingConstants.CENTER);
             mainPanel.add(emptyLabel, BorderLayout.CENTER);
+            emptyLabel.setBackground(backgroundColor);
             return mainPanel;
         }
 
         /* ---------- 网格缩略图面板（每行最多4张） ---------- */
         JPanel flowPanel = new JPanel(new GridLayout(0, 4, 10, 10));
+        flowPanel.setBackground(backgroundColor);
         List<ThumbnailLabel> labels = new ArrayList<>();
         for (File img : images) {
             ThumbnailLabel lbl = new ThumbnailLabel(img);
@@ -46,10 +53,7 @@ public class ImageManager {
 
         mainPanel.add(new JScrollPane(flowPanel), BorderLayout.CENTER);
 
-        // 添加操作按钮
-        JPanel buttonPanel = getButtonPanel(mainPanel, folder);
 
-        mainPanel.add(buttonPanel, BorderLayout.NORTH);
         return mainPanel;
     }
 
@@ -130,7 +134,7 @@ public class ImageManager {
 
     private static void refresh(JPanel panel, File folder) {
         panel.removeAll();
-        JPanel newPanel = createImagePanel(folder);
+        JPanel newPanel = createImagePanel(folder, new Color(240, 240, 240));
         panel.add(newPanel, BorderLayout.CENTER);
         panel.revalidate();
         panel.repaint();
@@ -333,7 +337,7 @@ public class ImageManager {
             setHorizontalAlignment(CENTER);
             setVerticalAlignment(CENTER);
             setOpaque(true);
-            setBackground(Color.WHITE);
+            setBackground(new Color(240, 240, 240));
 
             try {
                 ImageIcon icon = new ImageIcon(imgFile.getAbsolutePath());
