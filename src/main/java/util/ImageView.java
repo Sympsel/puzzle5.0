@@ -21,7 +21,7 @@ public class ImageView extends JPanel {
     @Setter
     private int[][] data;
 
-    public void setDateElement(int x, int y, int value) {
+    public void setDataElement(int x, int y, int value) {
         data[x][y] = value;
     }
 
