@@ -368,7 +368,7 @@ public class UserInfoGUI extends JDialog {
         gbc.gridy = 5;
         gbc.gridwidth = 3;
         gbc.anchor = GridBagConstraints.CENTER;
-        JButton saveAllButton = new JButton("保存所有数值配置");
+        JButton saveAllButton = new JButton("保存所有数值配置，重启游戏以应用更改");
         saveAllButton.addActionListener(_ -> {
             boolean allValid = true;
             StringBuilder errorMsg = new StringBuilder("以下配置项输入有误:\n");
@@ -439,7 +439,7 @@ public class UserInfoGUI extends JDialog {
             }
 
             if (allValid) {
-                JOptionPane.showMessageDialog(this, "所有数值配置已保存！");
+                JOptionPane.showMessageDialog(this, "所有数值配置已保存！请手动重启游戏");
             } else {
                 JOptionPane.showMessageDialog(this, errorMsg.toString(), "错误", JOptionPane.ERROR_MESSAGE);
             }

@@ -292,7 +292,7 @@ public class GameGUI extends MainJFrame {
     private void recoverImage() {
         int[][] data = new int[rows][cols];
         for (int i = 0; i < rows * cols - 1; i++) {
-            data[i / cols][i % cols] = i + 1;
+            data[i / rows][i % cols] = i + 1;
         }
         data[rows - 1][cols - 1] = 0;
         x = rows - 1;
@@ -304,173 +304,11 @@ public class GameGUI extends MainJFrame {
     private void disruptImage() {
         recoverImage();
         Random r = new Random();
-        int rows = JsonRW.getInt(JsonRW.configFile, "rows");
-        int cols = JsonRW.getInt(JsonRW.configFile, "cols");
-        if (rows != cols) {
-            for (int i = 0; i < JsonRW.getInt(JsonRW.configFile, "randomCount"); i++) {
-                move(r.nextInt(4) + 37);
-            }
-        } else {
-            generateSolvablePuzzle(rows, cols);
+        for (int i = 0; i < JsonRW.getInt(JsonRW.configFile, "randomCount"); i++) {
+            move(r.nextInt(4) + 37);
         }
-
         step = 0;
         imageView.repaint();
-    }
-
-    /**
-     * 生成可解的拼图布局
-     * @param rows 行数
-     * @param cols 列数
-     */
-    private void generateSolvablePuzzle(int rows, int cols) {
-        int maxValue = rows * cols;
-        int[] arr = new int[maxValue];
-        for (int i = 0; i < maxValue; i++) {
-            arr[i] = i + 1;
-        }
-
-        Random random = new Random();
-        boolean isSolvable = false;
-
-        while (!isSolvable) {
-            // 随机打乱数组
-            shuffleArray(arr, random);
-
-            // 检查是否可解
-            isSolvable = isPuzzleSolvable(arr, rows, cols);
-        }
-
-        // 应用打乱后的布局
-        int[][] imageData = new int[rows][cols];
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                if (arr[i * cols + j] == maxValue) {
-                    y = i;
-                    x = j;
-                    System.out.println("x: " + x + " y: " + y);
-                    imageData[i][j] = 0;
-                } else {
-                    imageData[i][j] = arr[i * cols + j];
-                }
-            }
-        }
-        imageView.setData(imageData);
-        调试信息(imageData);
-    }
-
-    /**
-     * Fisher-Yates洗牌算法打乱数组
-     * @param array 待打乱的数组
-     * @param random 随机数生成器
-     */
-    private void shuffleArray(int[] array, Random random) {
-        for (int i = array.length - 1; i > 0; i--) {
-            int index = random.nextInt(i + 1);
-            // 交换元素
-            int temp = array[index];
-            array[index] = array[i];
-            array[i] = temp;
-        }
-    }
-
-    /**
-     * 检查拼图是否可解
-     * @param arr 拼图布局数组
-     * @param rows 行数
-     * @param cols 列数
-     * @return 是否可解
-     */
-    private boolean isPuzzleSolvable(int[] arr, int rows, int cols) {
-        int invCount = reversePairs(arr);
-
-        if (rows % 2 == 1) {
-            // 奇数维度：逆序数为偶数时可解
-            return invCount % 2 == 0;
-        } else {
-            // 偶数维度：空白块所在行（从下往上数）与逆序数之和为奇数时可解
-            int blankPosition = findBlankPosition(arr, rows, cols);
-            return (blankPosition + invCount) % 2 == 1;
-        }
-    }
-
-    /**
-     * 查找空白块位置（从下往上数的行号）
-     * @param arr 拼图布局数组
-     * @param rows 行数
-     * @param cols 列数
-     * @return 空白块从下往上数的行号
-     */
-    private int findBlankPosition(int[] arr, int rows, int cols) {
-        int maxValue = rows * cols;
-        for (int i = 0; i < arr.length; i++) {
-            if (arr[i] == maxValue) {
-                // 计算从下往上数的行号
-                int row = i / cols;
-                return rows - row;
-            }
-        }
-        return 0; // 默认返回
-    }
-
-    private int reversePairs(int[] record) {
-        int len = record.length;
-
-        if (len < 2) {
-            return 0;
-        }
-
-        int[] copy = new int[len];
-        System.arraycopy(record, 0, copy, 0, len);
-
-        int[] temp = new int[len];
-        return reversePairs(copy, 0, len - 1, temp);
-    }
-
-    private int reversePairs(int[] record, int left, int right, int[] temp) {
-        if (left == right) {
-            return 0;
-        }
-
-        int mid = left + (right - left) / 2;
-        int leftPairs = reversePairs(record, left, mid, temp);
-        int rightPairs = reversePairs(record, mid + 1, right, temp);
-
-        if (record[mid] <= record[mid + 1]) {
-            return leftPairs + rightPairs;
-        }
-
-        int crossPairs = mergeAndCount(record, left, mid, right, temp);
-        return leftPairs + rightPairs + crossPairs;
-    }
-
-    private int mergeAndCount(int[] record, int left, int mid, int right, int[] temp) {
-        if (right + 1 - left >= 0) {
-            System.arraycopy(record, left, temp, left, right + 1 - left);
-        }
-
-        int i = left;
-        int j = mid + 1;
-
-        int count = 0;
-        for (int k = left; k <= right; k++) {
-
-            if (i == mid + 1) {
-                record[k] = temp[j];
-                j++;
-            } else if (j == right + 1) {
-                record[k] = temp[i];
-                i++;
-            } else if (temp[i] <= temp[j]) {
-                record[k] = temp[i];
-                i++;
-            } else {
-                record[k] = temp[j];
-                j++;
-                count += (mid - i + 1);
-            }
-        }
-        return count;
     }
 
     /**
@@ -519,30 +357,5 @@ public class GameGUI extends MainJFrame {
                 }
                 break;
         }
-    }
-
-    public void 调试信息(int[][] data) {
-        for (int i = 0; i < data.length; i++) {
-            for (int j = 0; j < data[i].length; j++) {
-
-                System.out.print(data[i][j] + " ");
-            }
-            System.out.println();
-        }
-
-        for (int i = 0; i < data.length; i++) {
-            for (int j = 0; j < data[i].length; j++) {
-                if (data[i][j] == 0) {
-                    System.out.println("0 at (" + i + ", " + j + ")");
-                }
-            }
-        }
-        int[] arr = new int[rows * cols];
-        for (int i = 0; i < data.length; i++) {
-            for (int j = 0; j < data[i].length; j++) {
-                arr[i * data[i].length + j] = data[i][j];
-            }
-        }
-        System.out.println(isPuzzleSolvable(arr, rows, cols));
     }
 }

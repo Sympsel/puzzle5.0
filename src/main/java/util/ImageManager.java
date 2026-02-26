@@ -53,7 +53,6 @@ public class ImageManager {
 
         mainPanel.add(new JScrollPane(flowPanel), BorderLayout.CENTER);
 
-
         return mainPanel;
     }
 
