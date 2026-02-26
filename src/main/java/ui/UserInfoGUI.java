@@ -41,7 +41,7 @@ public class UserInfoGUI extends JDialog {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
-        // 1. 顶部面板 - 现在包含头像和用户信息
+        // 1. 顶部面板 - 包含头像和用户信息
         add(createTopPanel(), BorderLayout.NORTH);
 
         // 2. 中部面板 - 记录表格

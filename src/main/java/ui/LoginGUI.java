@@ -85,7 +85,6 @@ public class LoginGUI extends MainJFrame {
     @Override
     public void updateMenuBar() {
         JMenu functionMenu = getFunctionMenu();
-        functionMenu.add(new JMenuItem("注销账号"));
         functionMenu.add(new JMenuItem("退出登录"));
         functionMenu.add(new JSeparator());
     }
@@ -116,8 +115,7 @@ public class LoginGUI extends MainJFrame {
             // 尝试加载头像
             ImageIcon avatarIcon = loadUserAvatar(lastLoginUser.getUsername());
 
-            // 绘制圆形裁剪的图像
-            // 如果没有头像，绘制默认的用户图标
+            // 绘制圆形裁剪的图像，如果没有头像，绘制默认的用户图标
             // 绘制边框
             JLabel avatarLabel = getAvatarLabel(avatarIcon);
 
