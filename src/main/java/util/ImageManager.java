@@ -15,6 +15,8 @@ import static util.GUIUtil.createButton;
 
 public class ImageManager {
 
+    // 键盘监听器
+    private static KeyEventDispatcher keyEventDispatcher;
 
     public static JPanel createImagePanel(File folder, Color backgroundColor) {
         JPanel mainPanel = new JPanel(new BorderLayout());
@@ -58,38 +60,47 @@ public class ImageManager {
 
     private static void registerKeyListener(List<ThumbnailLabel> labels,
                                             JLabel previewLabel, JDialog previewDialog) {
-        KeyboardFocusManager.getCurrentKeyboardFocusManager()
-                .addKeyEventDispatcher(e -> {
-                    if (e.getID() == KeyEvent.KEY_PRESSED) {
-                        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
-                            List<ThumbnailLabel> sel = getSelected(labels);
-                            if (sel.size() != 1) return false;
+        keyEventDispatcher = e -> {
+            if (e.getID() == KeyEvent.KEY_PRESSED) {
+                if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+                    List<ThumbnailLabel> sel = getSelected(labels);
+                    if (sel.size() != 1) return false;
 
-                            if (!previewDialog.isVisible()) {
-                                showPreview(sel.getFirst().imgFile, previewLabel, previewDialog);
-                            } else {
-                                previewDialog.setVisible(false);
-                            }
+                    if (!previewDialog.isVisible()) {
+                        showPreview(sel.getFirst().imgFile, previewLabel, previewDialog);
+                    } else {
+                        previewDialog.setVisible(false);
+                    }
+                    return true;
+                }
+                // 添加 Delete 键监听
+                else if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+                    // 获取当前选中的组件
+                    Component focusOwner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+                    if (focusOwner != null) {
+                        // 查找包含图片的主面板
+                        JPanel mainPanel = findMainPanel(focusOwner);
+                        if (mainPanel != null) {
+                            // 获取文件夹路径
+                            File folder = findFolderFromPanel();
+                            deleteImage(mainPanel, folder);
                             return true;
                         }
-                        // 添加 Delete 键监听
-                        else if (e.getKeyCode() == KeyEvent.VK_DELETE) {
-                            // 获取当前选中的组件
-                            Component focusOwner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
-                            if (focusOwner != null) {
-                                // 查找包含图片的主面板
-                                JPanel mainPanel = findMainPanel(focusOwner);
-                                if (mainPanel != null) {
-                                    // 获取文件夹路径
-                                    File folder = findFolderFromPanel();
-                                    deleteImage(mainPanel, folder);
-                                    return true;
-                                }
-                            }
-                        }
                     }
-                    return false;
-                });
+                }
+            }
+            return false;
+        };
+        KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                .addKeyEventDispatcher(keyEventDispatcher);
+    }
+
+    public static void unregisterKeyListener() {
+        if (keyEventDispatcher != null) {
+            KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .removeKeyEventDispatcher(keyEventDispatcher);
+            keyEventDispatcher = null;
+        }
     }
 
     private static JPanel findMainPanel(Component component) {

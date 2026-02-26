@@ -62,9 +62,12 @@ public class UserInfoGUI extends JDialog {
 
     @Override
     public void dispose() {
+        // 移除按键监听器
+        ImageManager.unregisterKeyListener();
         if (parent != null) {
             parent.setVisible(true);
         }
+
         super.dispose();
     }
 
@@ -114,6 +117,7 @@ public class UserInfoGUI extends JDialog {
 
         for (JButton button : buttons) {
             buttonPanel.add(button);
+            button.setFocusable(false);
         }
         return buttonPanel;
     }
@@ -439,7 +443,7 @@ public class UserInfoGUI extends JDialog {
             }
 
             if (allValid) {
-                JOptionPane.showMessageDialog(this, "所有数值配置已保存！请手动重启游戏");
+                JOptionPane.showMessageDialog(this, "所有数值配置已保存！请重启游戏");
             } else {
                 JOptionPane.showMessageDialog(this, errorMsg.toString(), "错误", JOptionPane.ERROR_MESSAGE);
             }
